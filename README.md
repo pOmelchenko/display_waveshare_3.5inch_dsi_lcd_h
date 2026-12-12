@@ -17,3 +17,10 @@ sudo python3 ~/waveshare-35h/install.py
 
 - [Подключение, доставка по SSH, выбор профиля и диагностика ICN6211](docs/guides/sbc/radxa_dragon_q6a.md)
 - [Исходная работа и история испытаний в репозитории платы](https://github.com/pOmelchenko/radxa_dragon_q6a/pull/2)
+
+## Qualification issues
+
+- Flicker and cold-start stability · [#2](https://github.com/pOmelchenko/display_waveshare_3.5inch_dsi_lcd_h/issues/2)
+
+Check the linked issues for scope, prerequisites and current decisions.
+Only the documented test configuration carries a hardware result.
