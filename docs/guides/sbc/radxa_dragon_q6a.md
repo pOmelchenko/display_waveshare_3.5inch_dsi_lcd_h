@@ -86,6 +86,43 @@ flags select low-power intervals in the front and back porches. HSA is
 unchanged. The module uses burst video without HSE or EoTp and sends no
 panel-specific DCS initialization.
 
+## Tap to wake at GDM
+
+This optional service handles a blanked Wayland login screen while the
+board is running. It leaves authentication to GDM and does not wake a
+suspended board or manage a logged-in desktop. On Q6A the panel regulator
+stays enabled and the GT911 remains available while DSI sleeps.
+
+After booting the Waveshare profile, install the service on the board.
+
+```sh
+cd ~/waveshare-35h
+sudo sh install-touch-wake.sh
+systemctl show q6a-35h-touch-wake.service -p ActiveState -p UnitFileState -p StatusText
+```
+
+The script installs a standalone Python helper and unit. If the previous
+TFT50 service is installed, a drop-in skips it on Waveshare boots only.
+Its files and enablement are preserved. The new service checks the GT911
+on I²C13 and reads its input events only while waiting at the blanked
+greeter. On a tap it rechecks the active session, requests Mutter display
+power as the GDM user and checks DPMS, connector and DSI runtime state.
+
+Let the login screen blank naturally. Wait for `Armed` in `StatusText`,
+tap once, and repeat the status command. Expect `GT911 tap: DPMS Off ->
+On, DSI enabled and active` and a visible login screen. To stop the
+service run `sudo systemctl disable --now q6a-35h-touch-wake.service`.
+The TFT50 service can start again when booting its original profile.
+
+On 2026-12-17 one physical tap restored the visible login screen on the
+running 7.0.11-7 fixture. The unit reported the transition above, zero
+restarts and autostart enabled. That deployment reused the GDM functions
+from the [TFT50 helper](https://github.com/pOmelchenko/display_btt_pi_tft50/blob/cddc4c79299c8f20ba54a07862932d057f1f7eed/target/sbc/radxa_dragon_q6a/greeter-touch-wake.py).
+This package includes those functions directly. The standalone helper
+passed simulated input tests and device discovery on the board. Repeat
+the physical test after installation and again after reboot to verify
+startup and subsequent blank/wake cycles.
+
 ## Hardware record, 2026-12-17
 
 The same AC005 previously worked with a BTT Pi TFT50. Two 35H units showed
@@ -123,9 +160,11 @@ on CAM1. Both DSI endpoints resolved to each other on lane 0 after merging.
 The package installer has not undergone a fresh full boot and rollback trial.
 
 For the next run record the exact board and panel revisions, cable
-orientation, source commit, kernel and boot entry. From cold power-on
-and again after a warm restart, observe the same static pattern for at
-least 60 s of wall time per run. Count blank frames, stripes and brightness
+orientation, source commit, kernel and boot entry. For a cold start,
+shut down Linux and remove power from both board and panel before
+powering them back on. For a warm restart, reboot with power connected.
+After each start, observe the same static pattern for at least 60 seconds
+of wall time. Count blank frames, stripes and brightness
 changes separately. Repeat the four-corner input test, record its duration
 and failures, and boot the original entry to confirm recovery. Leave #2
 open until the repeated trials and recovery are documented.

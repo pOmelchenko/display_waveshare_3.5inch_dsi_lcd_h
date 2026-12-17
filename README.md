@@ -17,6 +17,8 @@ Copy the [Q6A package](target/sbc/radxa_dragon_q6a/) to the board and run
 (33.15 MHz, burst, HFP/HBP LP)** in embloader. The original boot entry
 remains available. The installer leaves the current boot selection unchanged.
 
+After booting the 35H profile, see [tap to wake at the GDM login screen](docs/guides/sbc/radxa_dragon_q6a.md#tap-to-wake-at-gdm).
+
 [Original board work](https://github.com/pOmelchenko/radxa_dragon_q6a/pull/2)
 
 ## Qualification issues
