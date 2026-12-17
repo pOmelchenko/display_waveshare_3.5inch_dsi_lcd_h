@@ -24,14 +24,18 @@ jobs:
     container: espressif/idf:${{ matrix.idf }}
     steps:
       - uses: actions/checkout@v4
-      - name: Compile the five DSI profiles without hardware
+      - name: Compile DSI profiles without hardware
         shell: bash
         working-directory: target/mcu/waveshare_esp32_p4_wifi6_dev_kit
         env:
           IDF_COMPONENT_MANAGER: '0'
         run: |
           source "$IDF_PATH/export.sh"
+          idf.py build
+          grep -aFq video_lp build/ws35h_p4.bin
           for profile in baseline horizontal_lp burst no_eotp candidate; do
             idf.py -DWS35H_PROFILE="$profile" build
             grep -aFq "$profile" build/ws35h_p4.bin
           done
+          idf.py -DWS35H_PROFILE=video_lp -DWS35H_INTERACTIVE=ON build
+          grep -aFq 'motion and touch' build/ws35h_p4.bin

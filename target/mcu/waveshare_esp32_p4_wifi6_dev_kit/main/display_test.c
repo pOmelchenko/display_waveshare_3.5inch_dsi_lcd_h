@@ -19,15 +19,30 @@
 #include "hal/mipi_dsi_host_ll.h"
 
 #include "profile.h"
+#include "motion.h"
 
 static const char *const TAG = "ws35h";
 static atomic_uint refresh_count;
+#if WS35H_INTERACTIVE && ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(6, 1, 0)
+static atomic_uint vsync_count;
+
+static bool count_vsync(esp_lcd_panel_handle_t panel,
+                        esp_lcd_dpi_panel_event_data_t *event, void *ctx)
+{
+    atomic_fetch_add_explicit(&vsync_count, 1, memory_order_relaxed);
+    return false;
+}
+#endif
 
 static bool count_refresh(esp_lcd_panel_handle_t panel,
                           esp_lcd_dpi_panel_event_data_t *event, void *ctx)
 {
     atomic_fetch_add_explicit(&refresh_count, 1, memory_order_relaxed);
-    return false;
+    BaseType_t wake = pdFALSE;
+    if (ctx) {
+        vTaskNotifyGiveFromISR((TaskHandle_t)ctx, &wake);
+    }
+    return wake == pdTRUE;
 }
 
 static void draw_cross(uint8_t *frame)
@@ -85,7 +100,7 @@ void app_main(void)
         .dpi_clock_freq_mhz = pixel_mhz,
         .in_color_format = LCD_COLOR_FMT_RGB888,
         .out_color_format = LCD_COLOR_FMT_RGB888,
-        .num_fbs = 1,
+        .num_fbs = WS35H_INTERACTIVE ? MOTION_BUFFERS : 1,
 #if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(6, 1, 0)
         .video_burst_type = BURST ? MIPI_DSI_VIDEO_BURST_WITH_SYNC_PULSES
                                   : MIPI_DSI_VIDEO_NON_BURST_WITH_SYNC_EVENTS,
@@ -112,21 +127,32 @@ void app_main(void)
     mipi_dsi_host_ll_dpi_enable_frame_ack(host, false);
 #endif
     mipi_dsi_host_ll_dpi_enable_lp_horizontal_timing(host, HORIZONTAL_LP, HORIZONTAL_LP);
+    mipi_dsi_host_ll_dpi_enable_lp_vertical_timing(host, VERTICAL_LP, VERTICAL_LP,
+                                                   VERTICAL_LP, VERTICAL_LP);
     mipi_dsi_host_ll_enable_tx_eotp(host, TX_EOTP, false);
 
-    void *frame;
-    ESP_ERROR_CHECK(esp_lcd_dpi_panel_get_frame_buffer(panel, 1, &frame));
-    draw_cross(frame);
-    ESP_ERROR_CHECK(esp_cache_msync(frame, WIDTH * HEIGHT * 3,
-                                    ESP_CACHE_MSYNC_FLAG_DIR_C2M));
+    void *frames[MOTION_BUFFERS];
+    if (WS35H_INTERACTIVE) {
+        ESP_ERROR_CHECK(esp_lcd_dpi_panel_get_frame_buffer(panel, MOTION_BUFFERS,
+                                                         &frames[0], &frames[1], &frames[2]));
+        motion_prepare(frames);
+    } else {
+        ESP_ERROR_CHECK(esp_lcd_dpi_panel_get_frame_buffer(panel, 1, &frames[0]));
+        draw_cross(frames[0]);
+    }
+    ESP_ERROR_CHECK(esp_cache_msync(frames[0], WIDTH * HEIGHT * 3, ESP_CACHE_MSYNC_FLAG_DIR_C2M));
     const esp_lcd_dpi_panel_event_callbacks_t events = {
 #if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(6, 1, 0)
         .on_frame_buf_complete = count_refresh,
+#if WS35H_INTERACTIVE
+        .on_vsync = count_vsync,
+#endif
 #else
         .on_refresh_done = count_refresh,
 #endif
     };
-    ESP_ERROR_CHECK(esp_lcd_dpi_panel_register_event_callbacks(panel, &events, NULL));
+    void *task = WS35H_INTERACTIVE ? xTaskGetCurrentTaskHandle() : NULL;
+    ESP_ERROR_CHECK(esp_lcd_dpi_panel_register_event_callbacks(panel, &events, task));
     ESP_ERROR_CHECK(esp_lcd_panel_init(panel));
 #if ESP_IDF_VERSION < ESP_IDF_VERSION_VAL(6, 1, 0)
     // 5.5.4 switches to automatic clock control in esp_lcd_panel_init().
@@ -137,6 +163,17 @@ void app_main(void)
              (unsigned)host->vid_mode_cfg.lp_hfp_en, (unsigned)host->vid_mode_cfg.lp_hbp_en,
              (unsigned)host->pckhdl_cfg.eotp_tx_en, (unsigned)host->vid_mode_cfg.frame_bta_ack_en,
              (unsigned)host->lpclk_ctrl.auto_clklane_ctrl);
+    ESP_LOGI(TAG, "LP VSA/VBP/VFP/VACT=%u/%u/%u/%u",
+             (unsigned)host->vid_mode_cfg.lp_vsa_en, (unsigned)host->vid_mode_cfg.lp_vbp_en,
+             (unsigned)host->vid_mode_cfg.lp_vfp_en, (unsigned)host->vid_mode_cfg.lp_vact_en);
+#if WS35H_INTERACTIVE
+    ESP_LOGI(TAG, "480x800 RGB888, motion and touch. Video started.");
+#if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(6, 1, 0)
+    motion_run(panel, frames, &refresh_count, &vsync_count);
+#else
+    motion_run(panel, frames, &refresh_count, NULL);
+#endif
+#else
     ESP_LOGI(TAG, "480x800 RGB888, steady white cross on green. Video started.");
     unsigned last = 0;
     for (;;) {
@@ -145,4 +182,5 @@ void app_main(void)
         ESP_LOGI(TAG, "Host refreshes in 5 s: %u", now - last);
         last = now;
     }
+#endif
 }
