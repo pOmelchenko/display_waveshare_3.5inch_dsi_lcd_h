@@ -1,0 +1,37 @@
+name: ESP32-P4 build checks
+on:
+  pull_request:
+    paths:
+      - 'target/mcu/waveshare_esp32_p4_wifi6_dev_kit/**'
+      - '.github/workflows/esp32p4.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'target/mcu/waveshare_esp32_p4_wifi6_dev_kit/**'
+      - '.github/workflows/esp32p4.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        idf: [v5.5.4, v6.1.1]
+    container: espressif/idf:${{ matrix.idf }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile the five DSI profiles without hardware
+        shell: bash
+        working-directory: target/mcu/waveshare_esp32_p4_wifi6_dev_kit
+        env:
+          IDF_COMPONENT_MANAGER: '0'
+        run: |
+          source "$IDF_PATH/export.sh"
+          for profile in baseline horizontal_lp burst no_eotp candidate; do
+            idf.py -DWS35H_PROFILE="$profile" build
+            grep -aFq "$profile" build/ws35h_p4.bin
+          done
