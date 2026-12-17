@@ -11,6 +11,8 @@ jobs:
       - run: sh -n target/sbc/radxa_dragon_q6a/bridge-probe/probe.sh
       - run: sh -n target/sbc/radxa_dragon_q6a/install-touch-wake.sh
       - run: sudo apt-get update && sudo apt-get install -y device-tree-compiler
+      - run: dtc -@ -I dts -O dtb -o "$RUNNER_TEMP/waveshare-35h.dtbo" target/sbc/btt_pi_2/waveshare-35h.dts
+        name: Compile the BTT Pi 2 user overlay
       - run: dtc -@ -I dts -O dtb -o "$RUNNER_TEMP/q6a-waveshare-35h.dtbo" target/sbc/radxa_dragon_q6a/q6a-waveshare-35h.dts
         name: Compile the legacy Q6A overlay
       - run: dtc -@ -I dts -O dtb -o "$RUNNER_TEMP/q6a-waveshare-35h-hlp.dtbo" target/sbc/radxa_dragon_q6a/q6a-waveshare-35h-hlp.dts

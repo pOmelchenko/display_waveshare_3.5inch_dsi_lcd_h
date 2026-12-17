@@ -1,0 +1,56 @@
+/dts-v1/;
+/plugin/;
+
+/* BTT Pi 2 / CB2, rk3566-bigtreetech-cb2.dtb, universal DSI socket.
+ * Use alone, without the factory dsi / dsi_i2c1 overlays.
+ * 35H video timings from Waveshare_35DSI.dtbo. Preserve the host's
+ * stock Rockchip video burst / LPM flags and continuous clock.
+ */
+&gpu { status = "okay"; };
+&vop { status = "okay"; };
+&vop_mmu { status = "okay"; };
+&display_subsystem { status = "okay"; };
+&dsi1 { status = "okay"; };
+&dsi1_in_vp1 { status = "okay"; };
+&video_phy1 { status = "okay"; };
+
+&dsi1_panel {
+    compatible = "simple-panel-dsi";
+    status = "okay";
+    dsi,flags = <0x803>;
+    dsi,format = <0>;  /* RGB888 */
+    dsi,lanes = <1>;
+    bpc = <8>;
+    width-mm = <45>;
+    height-mm = <76>;
+
+    display-timings {
+        native-mode = <&ws35h_native>;
+        ws35h_native: timing0 {
+            clock-frequency = <33150000>;
+            hactive = <480>;
+            hfront-porch = <20>;
+            hsync-len = <10>;
+            hback-porch = <140>;
+            vactive = <800>;
+            vfront-porch = <4>;
+            vsync-len = <4>;
+            vback-porch = <42>;
+        };
+    };
+};
+
+&i2c2 {
+    #address-cells = <1>;
+    #size-cells = <0>;
+    status = "okay";
+    clock-frequency = <100000>;
+
+    touchscreen@5d {
+        compatible = "goodix,gt911";
+        reg = <0x5d>;
+        AVDD28-supply = <&vcc3v3_sys>;
+        VDDIO-supply = <&vcc_3v3>;
+        status = "okay";
+    };
+};
