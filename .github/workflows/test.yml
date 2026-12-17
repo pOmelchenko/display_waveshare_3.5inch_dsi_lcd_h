@@ -10,5 +10,7 @@ jobs:
       - run: python3 -m unittest discover -s tests -v
       - run: sh -n target/sbc/radxa_dragon_q6a/bridge-probe/probe.sh
       - run: sudo apt-get update && sudo apt-get install -y device-tree-compiler
+      - run: dtc -@ -I dts -O dtb -o "$RUNNER_TEMP/waveshare-35h.dtbo" target/sbc/btt_pi_2/waveshare-35h.dts
+        name: Compile the BTT Pi 2 user overlay
       - run: dtc -@ -I dts -O dtb -o "$RUNNER_TEMP/q6a-waveshare-35h.dtbo" target/sbc/radxa_dragon_q6a/q6a-waveshare-35h.dts
         name: Compile the Q6A display overlay

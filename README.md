@@ -22,6 +22,14 @@ sudo python3 ~/waveshare-35h/install.py
 
 - Flicker and cold-start stability · [#2](https://github.com/pOmelchenko/display_waveshare_3.5inch_dsi_lcd_h/issues/2)
 - [ESP32-P4 display test and DSI profiles](target/mcu/waveshare_esp32_p4_wifi6_dev_kit/README.md) · [#4](https://github.com/pOmelchenko/display_waveshare_3.5inch_dsi_lcd_h/issues/4)
+- [BTT Pi 2 console and GT911](docs/guides/sbc/btt_pi_2.md) · [#6](https://github.com/pOmelchenko/display_waveshare_3.5inch_dsi_lcd_h/issues/6)
 
 Check the linked issues for scope, prerequisites and current decisions.
 Only the documented test configuration carries a hardware result.
+
+## BTT Pi 2
+
+The [BTT Pi 2 guide](docs/guides/sbc/btt_pi_2.md) covers the universal
+DSI socket, CB2 Armbian overlay and recovery. The 35H displayed a stable
+console after reboot. Linux detected the GT911 on I²C2. Physical touch
+and cold-start checks remain open.
