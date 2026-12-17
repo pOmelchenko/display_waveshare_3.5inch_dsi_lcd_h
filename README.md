@@ -1,22 +1,25 @@
 # Waveshare 3.5inch DSI LCD (H)
 
-Комплект для проверки дисплея Waveshare **SKU 33087** на Radxa Dragon Q6A через J10 и шлейф AC005.
-На Q6A с ядром `7.0.11-7-qcom` Goodix GT911 передаёт события касания в `evtest`.
-Панель выводит 480×800 при 60 Гц, но изображение мерцает во всех трёх проверенных режимах DSI.
-Причина мерцания и поведение после холодного старта остаются открытыми.
+## Radxa Dragon Q6A
 
-Скопируйте содержимое [каталога для Q6A](target/sbc/radxa_dragon_q6a/) в `~/waveshare-35h` на плате и выполните:
+The [Radxa Dragon Q6A guide](docs/guides/sbc/radxa_dragon_q6a.md)
+covers the J10 adapter, installation, recovery and hardware checks for
+Waveshare SKU 33087 and its Goodix GT911 touchscreen.
 
-```sh
-sudo python3 ~/waveshare-35h/install.py
-```
+On Q6A the recommended trial now uses 480 × 800 at 60 Hz with a 33.15 MHz
+pixel clock and low-power intervals in both horizontal porches. The previous
+picture / stripes / black cycle did not recur in the recorded warm-start
+sample. Cold-start repeatability remains open in
+[#2](https://github.com/pOmelchenko/display_waveshare_3.5inch_dsi_lcd_h/issues/2).
 
-В меню embloader появится отдельная запись **Waveshare 35H (auto)**.
-Для возврата выберите прежнюю запись. Один оверлей описывает панель, питание и сенсор.
-Параметры `--sync-pulse` и `--burst` добавляют пробные записи с другими режимами передачи.
+Copy the [Q6A package](target/sbc/radxa_dragon_q6a/) to the board and run
+`sudo python3 install.py` from that directory. Select **Waveshare 35H
+(33.15 MHz, burst, HFP/HBP LP)** in embloader. The original boot entry
+remains available. The installer leaves the current boot selection unchanged.
 
-- [Подключение, доставка по SSH, выбор профиля и диагностика ICN6211](docs/guides/sbc/radxa_dragon_q6a.md)
-- [Исходная работа и история испытаний в репозитории платы](https://github.com/pOmelchenko/radxa_dragon_q6a/pull/2)
+After booting the 35H profile, see [tap to wake at the GDM login screen](docs/guides/sbc/radxa_dragon_q6a.md#tap-to-wake-at-gdm).
+
+[Original board work](https://github.com/pOmelchenko/radxa_dragon_q6a/pull/2)
 
 ## Qualification issues
 

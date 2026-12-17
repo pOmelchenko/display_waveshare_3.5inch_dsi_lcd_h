@@ -26,7 +26,7 @@ class BootEntryTests(unittest.TestCase):
         self.assertEqual(len(removed), 2)
         self.assertNotIn("btt-tft50", text)
         self.assertIn("options root=UUID=test rw\n", text)
-        self.assertIn("title Waveshare 35H (auto)\n", text)
+        self.assertIn("title Waveshare 35H (33.15 MHz, burst, HFP/HBP LP)\n", text)
         self.assertTrue(text.endswith("devicetree-overlay " + " ".join([*kept, new]) + "\n"))
 
     def test_trial_omits_unified_tft50_overlay_and_keeps_camera(self):
@@ -42,7 +42,7 @@ class BootEntryTests(unittest.TestCase):
     def test_stock_entry_without_overlays_and_without_trailing_newline(self):
         text, _, new, kept, _ = installer.trial_entry(BASE.rstrip(), KERNEL)
         self.assertEqual(kept, [])
-        self.assertEqual(new, f"{DIR}/dtbo/q6a-waveshare-35h.dtbo")
+        self.assertEqual(new, f"{DIR}/dtbo/q6a-waveshare-35h-hlp.dtbo")
         self.assertIn("rw\n", text)
         self.assertTrue(text.endswith("devicetree-overlay " + new + "\n"))
 
@@ -55,7 +55,8 @@ class BootEntryTests(unittest.TestCase):
     def test_pulse_trial_preserves_options_and_uses_same_overlay(self):
         original = BASE.replace("rw", 'rw label="two words" -- rescue') + f"devicetree-overlay {DIR}/imx519.dtbo\n"
         pulse, _, overlay, kept, _ = installer.trial_entry(original, KERNEL, profile="pulse")
-        event, _, baseline, baseline_kept, _ = installer.trial_entry(original, KERNEL)
+        event, _, baseline, baseline_kept, _ = installer.trial_entry(original, KERNEL, "auto")
+        self.assertIn("title Waveshare 35H (auto)\n", event)
         self.assertEqual((overlay, kept), (baseline, baseline_kept))
         self.assertIn("title Waveshare 35H (sync-pulse)\n", pulse)
         self.assertIn('options panel_waveshare_35h.sync_pulse=1 root=UUID=test rw label="two words" -- rescue\n', pulse)
@@ -70,6 +71,19 @@ class BootEntryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Ambiguous"):
             installer.trial_entry(BASE.replace("rw", "rw panel-waveshare-35h.sync_pulse=0"),
                                   KERNEL, profile="pulse")
+
+    def test_horizontal_lp_replaces_old_display_only_and_keeps_three_cameras(self):
+        cameras = [f"{DIR}/dtbo/{name}.dtbo" for name in
+                   ("ar0234-cam2", "ar0234-cam3-100khz", "q6a-cam1-innomaker-imx296")]
+        old = f"{DIR}/dtbo/{installer.OVERLAY}"
+        original = BASE + "devicetree-overlay " + " ".join([old, *cameras]) + "\n"
+        text, _, new, kept, removed = installer.trial_entry(original, KERNEL)
+        self.assertEqual((kept, removed), (cameras, [old]))
+        self.assertEqual(new, f"{DIR}/dtbo/{installer.HLP_OVERLAY}")
+        self.assertEqual(installer.artifacts(installer.DEFAULT_PROFILE),
+                         ("panel-ws35h-hlp.ko", "q6a-waveshare-35h-hlp.dtbo", "waveshare,35h-hlp"))
+        self.assertNotIn("panel_waveshare_35h.", text)
+        self.assertTrue(text.endswith("devicetree-overlay " + " ".join([*cameras, new]) + "\n"))
 
     def test_burst_trial_keeps_pulse_and_baseline_distinct(self):
         original = BASE.replace("rw", "rw -- rescue")

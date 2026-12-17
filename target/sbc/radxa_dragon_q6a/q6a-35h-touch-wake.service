@@ -1,0 +1,20 @@
+[Unit]
+Description=Wake the Q6A Waveshare 35H on a tap at the GDM login screen
+ConditionPathExists=/sys/firmware/devicetree/base/regulator-waveshare-35h
+After=display-manager.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 -I -B /usr/local/libexec/q6a-35h-touch-wake.py
+NotifyAccess=main
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+RestrictAddressFamilies=AF_UNIX
+DevicePolicy=closed
+DeviceAllow=/dev/input/by-path/platform-a94000.i2c-event r
+
+[Install]
+WantedBy=graphical.target
