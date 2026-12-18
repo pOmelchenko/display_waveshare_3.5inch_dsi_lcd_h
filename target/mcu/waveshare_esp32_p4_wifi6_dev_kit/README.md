@@ -26,6 +26,16 @@ control and read-only bridge diagnostics. On the tested 35H the bars
 remained visible in ULPS. All 100 host recoveries required a PHY reset.
 The ordinary static and interactive builds keep their original behavior.
 
+## Read-only reinitialization study
+
+[Stage A, issue #11](ICN6211_REINITIALIZATION.md) adds passive boot,
+no-video startup, timed register profiles and UART acquisition. The
+experiment now boots without automatic reads. The power record above
+describes the earlier firmware. Use the stage A procedure to select
+startup reads, capture a trace, compare sessions and recover the original
+application. The powered receiver resumed its 480×800 settings in LP-11
+without restarting video. The identity of the writer remains open.
+
 ## Build without a board
 
 Activate ESP-IDF v5.5.4 or v6.1.1 and run the following in this directory.
