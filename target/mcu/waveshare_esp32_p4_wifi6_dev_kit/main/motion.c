@@ -58,7 +58,7 @@ static void digits(uint8_t *fb, int x, int y, unsigned value, int n, int scale, 
     }
 }
 
-static void paint(uint8_t *fb, unsigned phase, unsigned fps, const touch_state_t *touch,
+void motion_paint(uint8_t *fb, unsigned phase, unsigned fps, const touch_state_t *touch,
                   const touch_state_t *old, bool online)
 {
     for (unsigned i = 0; i < old->count; i++) {
@@ -145,7 +145,7 @@ void motion_run(esp_lcd_panel_handle_t panel, void **frames,
         if (online) {
             touch_poll(&touch);
         }
-        paint(frames[back], now % STEPS, fps, &touch, &previous[back], online);
+        motion_paint(frames[back], now % STEPS, fps, &touch, &previous[back], online);
         previous[back] = touch;
         ESP_ERROR_CHECK(esp_lcd_panel_draw_bitmap(panel, 0, 0, WIDTH, HEIGHT, frames[back]));
         back = (back + 1) % MOTION_BUFFERS;

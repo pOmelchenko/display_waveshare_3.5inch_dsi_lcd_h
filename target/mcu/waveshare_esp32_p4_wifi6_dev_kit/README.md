@@ -17,6 +17,15 @@ RGB888, VC0, one data lane (D0), continuous HS clock, no frame ACK and
 internal LDO3 at 2.5 V for the MIPI PHY. The test sends no panel DCS
 commands and leaves the backlight alone. The static build does not use I²C.
 
+## Power experiment
+
+The separate [ICN6211 and touch wake record](POWER.md) covers
+[issue #9](https://github.com/pOmelchenko/display_waveshare_3.5inch_dsi_lcd_h/issues/9).
+Use `-DWS35H_EXPERIMENT=ON` in a fresh v6.1.1 build directory for UART
+control and read-only bridge diagnostics. On the tested 35H the bars
+remained visible in ULPS. All 100 host recoveries required a PHY reset.
+The ordinary static and interactive builds keep their original behavior.
+
 ## Build without a board
 
 Activate ESP-IDF v5.5.4 or v6.1.1 and run the following in this directory.

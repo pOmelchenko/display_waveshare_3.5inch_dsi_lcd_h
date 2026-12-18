@@ -23,6 +23,13 @@ bool touch_init(void)
     if (i2c_new_master_bus(&pins, &bus) != ESP_OK) {
         return false;
     }
+#if WS35H_EXPERIMENT
+    const uint8_t probes[] = {0x2c, 0x2d, 0x45};
+    for (unsigned i = 0; i < sizeof(probes); i++) {
+        esp_err_t result = i2c_master_probe(bus, probes[i], 30);
+        ESP_LOGI(TAG, "address 0x%02x %s", probes[i], esp_err_to_name(result));
+    }
+#endif
     const uint8_t addresses[] = {0x5d, 0x14};
     for (unsigned i = 0; i < sizeof(addresses); i++) {
         const i2c_device_config_t dev = {
