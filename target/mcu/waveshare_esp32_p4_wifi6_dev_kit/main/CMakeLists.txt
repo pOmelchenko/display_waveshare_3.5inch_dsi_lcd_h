@@ -1,6 +1,6 @@
 idf_component_register(SRCS "display_test.c" "motion.c" "touch.c" "touch_report.c" INCLUDE_DIRS "."
                        PRIV_REQUIRES esp_lcd esp_hw_support esp_psram esp_mm hal
-                                     esp_timer esp_driver_i2c)
+                                     esp_timer esp_driver_i2c esp_driver_gpio)
 
 option(WS35H_EXPERIMENT "Enable the ESP-IDF v6.1.1 sleep experiment" OFF)
 option(WS35H_INTERACTIVE "Animate and poll GT911 on J3" OFF)
@@ -22,6 +22,13 @@ if(WS35H_EXPERIMENT)
     set(WS35H_DELAY_MS 0 CACHE STRING "Delay after PHY startup before first ICN6211 read")
     if(NOT WS35H_DELAY_MS MATCHES "^(0|[1-9][0-9]*)$" OR WS35H_DELAY_MS GREATER 60000)
         message(FATAL_ERROR "WS35H_DELAY_MS must be 0..60000")
+    endif()
+    if(DEFINED WS35H_VERIFIED_MARKER_GPIO)
+        if(NOT WS35H_VERIFIED_MARKER_GPIO MATCHES "^(0|[1-9][0-9]*)$")
+            message(FATAL_ERROR "Marker pin must be a verified output GPIO number")
+        endif()
+        target_compile_definitions(${COMPONENT_LIB} PRIVATE
+            WS35H_VERIFIED_MARKER_GPIO=${WS35H_VERIFIED_MARKER_GPIO})
     endif()
     set(WS35H_BOOT_WINDOW_MS 0 CACHE STRING "UART selection window before PHY")
     if(NOT WS35H_BOOT_WINDOW_MS MATCHES "^(0|[1-9][0-9]*)$" OR WS35H_BOOT_WINDOW_MS GREATER 10000)

@@ -43,7 +43,7 @@ bool capturing;
 static const char *const modes[] = {"video", "black", "video_stop", "lp11", "ulps", "phy_off"};
 static const char *const colors[] = {"cross", "red", "green", "blue", "white", "black"};
 static struct {
-    int64_t origin, end, frame;
+    int64_t origin, end, frame, restart;
     unsigned width, interval, mode, color, phy;
     bool reverse, guards;
     char name[24];
@@ -101,11 +101,11 @@ void diag_legacy_end(void)
 static void summary(void)
 {
     printf("TRACE profile=%s mode=%s color=%s order=%s guards=%u interval=%u width=%u "
-           "origin=%lld end=%lld frame=%lld phy_at=%lld phy=%x groups=%u rows=%u "
+           "origin=%lld end=%lld frame=%lld phy_at=%lld phy=%x restart=%lld groups=%u rows=%u "
            "missed=%u overflow=%u cancelled=%u errors=%u absent=%u inconsistent=%u\n",
            meta.name[0] ? meta.name : "empty", modes[meta.mode], colors[meta.color],
            meta.reverse ? "reverse" : "forward", meta.guards, meta.interval, meta.width,
-           meta.origin, meta.end, meta.frame, phy_at, meta.phy, logbook.groups, logbook.count,
+           meta.origin, meta.end, meta.frame, phy_at, meta.phy, meta.restart, logbook.groups, logbook.count,
            logbook.missed, logbook.overflow, logbook.cancelled, logbook.errors,
            logbook.absent, logbook.inconsistent);
 }
@@ -131,20 +131,20 @@ static void output(bool changes)
 }
 
 // Only cancellation is accepted during acquisition. Never dispatch nested commands.
+static unsigned cancel_used;
 static bool stop_requested(void)
 {
     static char line[16];
-    static unsigned used;
     char ch;
     for (unsigned i = 0; i < 32 && read(STDIN_FILENO, &ch, 1) == 1; i++) {
         if (ch == '\r' || ch == '\n') {
-            line[used] = 0;
-            used = 0;
+            line[cancel_used] = 0;
+            cancel_used = 0;
             if (!strcmp(line, "diag stop") || !strcmp(line, "stop")) {
                 return true;
             }
-        } else if (used < sizeof(line) - 1) {
-            line[used++] = ch;
+        } else if (cancel_used < sizeof(line) - 1) {
+            line[cancel_used++] = ch;
         }
     }
     return false;
@@ -160,6 +160,7 @@ static bool acquire(int64_t origin, unsigned duration, unsigned delay, bool once
         return false;
     }
     begin(profile, origin, mode);
+    cancel_used = 0;
     meta.width = width;
     meta.reverse = reverse;
     meta.guards = guards;
@@ -196,6 +197,9 @@ static bool acquire(int64_t origin, unsigned duration, unsigned delay, bool once
             }
             continue;
         }
+        if (duration && esp_timer_get_time() >= until) {
+            continue;
+        }
         if (!reserve_group(&logbook, width)) {
             break;
         }
@@ -217,6 +221,10 @@ static bool acquire(int64_t origin, unsigned duration, unsigned delay, bool once
             if (now >= yield) {
                 vTaskDelay(1);
                 yield = esp_timer_get_time() + 30000;
+            }
+            if (duration && esp_timer_get_time() >= until) {
+                logbook.missed++;
+                break;
             }
             reading_t *r = &logbook.data[logbook.count++];
             r->group = logbook.groups;
@@ -248,7 +256,11 @@ void diag_prepare(void)
     logbook.data = heap_caps_malloc(CAPACITY * sizeof(reading_t), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
     ESP_ERROR_CHECK(logbook.data ? ESP_OK : ESP_ERR_NO_MEM);
 #ifdef WS35H_VERIFIED_MARKER_GPIO
-    ESP_ERROR_CHECK(gpio_set_direction(WS35H_VERIFIED_MARKER_GPIO, GPIO_MODE_OUTPUT));
+    const int pin = WS35H_VERIFIED_MARKER_GPIO;
+    ESP_ERROR_CHECK(GPIO_IS_VALID_OUTPUT_GPIO(pin) && pin != 7 && pin != 8
+                    ? ESP_OK : ESP_ERR_INVALID_ARG);
+    ESP_ERROR_CHECK(gpio_reset_pin(pin));
+    ESP_ERROR_CHECK(gpio_set_direction(pin, GPIO_MODE_OUTPUT));
     marker(false);
 #endif
     char line[64] = WS35H_BOOT;
@@ -266,21 +278,26 @@ void diag_prepare(void)
                     strcpy(line, arg);
                     break;
                 }
-            } else if (n < sizeof(arg) - 1) {
+            } else if (c == '@') {
+                // Resynchronize after stray bytes around USB / hardware reset.
+                n = 0;
+            } else if (c >= 32 && c <= 126 && n < sizeof(arg) - 1) {
                 arg[n++] = c;
             }
         }
     }
-    char mode[16], name[16], extra;
-    unsigned delay;
-    int fields = sscanf(line, "%15s %15s %u %c", mode, name, &delay, &extra);
-    if ((fields == 2 || (fields == 3 && delay <= 60000)) &&
+    char *save = NULL;
+    char *mode = strtok_r(line, " ", &save);
+    char *name = strtok_r(NULL, " ", &save);
+    char *arg = strtok_r(NULL, " ", &save);
+    char *end = NULL;
+    unsigned long delay = arg ? strtoul(arg, &end, 10) : delay_ms;
+    if (mode && name && !strtok_r(NULL, " ", &save) && delay <= 60000 &&
+        (!arg || (*arg >= '0' && *arg <= '9' && *end == 0)) &&
         (!strcmp(mode, "video") || !strcmp(mode, "lp11") || !strcmp(mode, "video_stop")) &&
         select_profile(name)) {
         lab.mode = !strcmp(mode, "video") ? BASELINE : !strcmp(mode, "lp11") ? LP11 : VIDEO_STOP;
-        if (fields == 3) {
-            delay_ms = delay;
-        }
+        delay_ms = delay;
     } else {
         puts("REJECTED boot selection");
     }
@@ -316,7 +333,9 @@ static bool loss(const char *name, unsigned duration, unsigned delay, bool once)
         return false;
     }
     bool ok = acquire(m == BLACK ? lab.entered : frame_end, duration, delay, once, m);
+    video_started = 0;
     wake();
+    meta.restart = video_started;
     summary();
     return ok && lab.mode == BASELINE;
 }

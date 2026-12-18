@@ -98,7 +98,11 @@ void app_main(void)
         // A 1 kbit/s margin ensures it includes the exact 24:1 ratio.
         .lane_bit_rate_mbps = pixel_mhz * 24.0f + 0.001f,
 #if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(6, 1, 0)
+#if WS35H_EXPERIMENT
+        .flags.clock_lane_force_hs = lab.mode != LP11,
+#else
         .flags.clock_lane_force_hs = 1,
+#endif
 #endif
     };
     esp_lcd_dsi_bus_handle_t bus;

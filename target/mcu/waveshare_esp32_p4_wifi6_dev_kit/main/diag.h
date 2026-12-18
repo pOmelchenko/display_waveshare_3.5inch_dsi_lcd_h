@@ -8,7 +8,7 @@ bool diag_command(const char *line);
 void diag_legacy_begin(const char *stage);
 void diag_legacy_end(void);
 bool poll_touch(void);
-extern int64_t frame_end;
+extern int64_t frame_end, video_started;
 extern unsigned pattern;
 extern bool capturing;
 

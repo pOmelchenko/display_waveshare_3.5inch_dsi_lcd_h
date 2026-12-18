@@ -9,10 +9,10 @@
 #include "experiment.h"
 #include "motion.h"
 #include "diag.h"
-
-int64_t frame_end;
-unsigned pattern;
 #include "profile.h"
+
+int64_t frame_end, video_started;
+unsigned pattern;
 
 enum { RUNNING, LAST_FRAME, DRAINING, STOPPED };
 static atomic_uint gate;
@@ -99,7 +99,6 @@ bool video_start(void)
     }
     // Discard any residual RGB888 byte phase and reset the bridge counters.
     dsi_brg_dev_t *bridge = MIPI_DSI_LL_GET_BRG(0);
-    printf("DPI fifo before restart=%u\n", (unsigned)mipi_dsi_brg_ll_get_fifo_depth(bridge));
     mipi_dsi_brg_ll_reset(bridge);
     mipi_dsi_brg_ll_enable(bridge, true);
     mipi_dsi_brg_ll_update_dpi_config(bridge);
@@ -107,6 +106,7 @@ bool video_start(void)
     atomic_store(&gate, RUNNING);
     back = 1;
     stamp = 0;
+    video_started = esp_timer_get_time();
     pulse();
     bool ok = esp_lcd_panel_init(panel) == ESP_OK && video_progress();
     if (ok) {
