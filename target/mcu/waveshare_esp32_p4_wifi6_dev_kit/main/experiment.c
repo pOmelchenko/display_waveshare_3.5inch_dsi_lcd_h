@@ -4,7 +4,9 @@
 #include "freertos/task.h"
 #include "experiment.h"
 
-experiment_t lab = {.snapshots = true};
+#include "diag.h"
+
+experiment_t lab;
 static unsigned initial_errors, initial_underruns;
 static int64_t next_cycle;
 
@@ -17,7 +19,7 @@ static void fault(const char *reason)
     status();
 }
 
-static bool poll_touch(void)
+bool poll_touch(void)
 {
     if (!lab.online) {
         return false;
@@ -85,7 +87,9 @@ void enter_mode(display_mode_t mode)
     lab.entered = esp_timer_get_time();
     lab.entry_us = lab.entered - start;
     lab.mode = mode;
-    status();
+    if (!capturing) {
+        status();
+    }
 }
 
 void wake(void)
@@ -134,11 +138,12 @@ void experiment_run(esp_lcd_panel_handle_t panel, void **frames, atomic_uint *dm
     video_bind(panel, frames, dma, vsync);
     lab.online = touch_init();
     lab.activity = esp_timer_get_time();
-    if (!video_progress()) {
+    if (lab.mode == BASELINE && !video_progress()) {
         fault("initial video");
     }
     puts("35H experiment ready. Type help");
     status();
+    puts("READY");
     for (;;) {
         command_poll();
         bool press = poll_touch();

@@ -2,7 +2,10 @@
 #include "esp_timer.h"
 #include "hal/mipi_dsi_host_ll.h"
 #include "experiment.h"
-#include "icn6211.h"
+#include "diag.h"
+#include "trace.h"
+
+static unsigned mask0, mask1;
 
 #define HOST MIPI_DSI_LL_GET_HOST(0)
 
@@ -10,6 +13,8 @@ static unsigned sample_errors(void)
 {
     // Count nonzero samples and retain both masks, including timeout evidence.
     unsigned a = HOST->int_st0.val, b = HOST->int_st1.val;
+    mask0 |= a;
+    mask1 |= b;
     lab.st0 |= a;
     lab.st1 |= b;
     lab.dsi_errors += !!(a || b);
@@ -67,14 +72,31 @@ static sample_t transfer(unsigned reg)
     return (sample_t){.value = value, .result = received ? VALID : NO_REPLY};
 }
 
+sample_t icn_attempt(unsigned reg, reading_t *row, int64_t origin)
+{
+    mask0 = mask1 = 0;
+    marker(true);
+    row->begin = esp_timer_get_time() - origin;
+    sample_t byte = transfer(reg);
+    row->end = esp_timer_get_time() - origin;
+    marker(false);
+    row->reg = reg;
+    row->result = byte.result;
+    row->value = byte.value;
+    row->st0 = mask0;
+    row->st1 = mask1;
+    row->phy = HOST->phy_status.val;
+    row->contacts = lab.online ? lab.touch.count : 255;
+    icn_no_reply += byte.result == NO_REPLY;
+    icn_read_errors += byte.result == ERROR;
+    return byte;
+}
+
 sample_t icn_read_byte(unsigned reg)
 {
-    sample_t byte = transfer(reg);
+    sample_t byte = legacy_attempt(reg);
     if (reg == 0 && byte.result != VALID && phy_can_read()) {
-        printf(" (ID %s, retry)", byte.result == NO_REPLY ? "no-reply" : "error");
-        icn_no_reply += byte.result == NO_REPLY;
-        icn_read_errors += byte.result == ERROR;
-        byte = transfer(reg);
+        byte = legacy_attempt(reg);
     }
     return byte;
 }
@@ -85,5 +107,7 @@ void snapshot(const char *stage)
         printf("%s read unavailable (need idle command mode)\n", stage);
         return;
     }
+    diag_legacy_begin(stage);
     icn_capture(stage, esp_timer_get_time());
+    diag_legacy_end();
 }

@@ -8,6 +8,14 @@ MAIN = Path(__file__).resolve().parents[1] / "target/mcu/waveshare_esp32_p4_wifi
 
 
 class DisplayProfileTests(unittest.TestCase):
+    def test_trace(self):
+        with tempfile.TemporaryDirectory() as temp:
+            executable = Path(temp) / "trace"
+            subprocess.run(["cc", "-std=c11", "-Wall", "-Wextra", "-Werror", "-I", MAIN,
+                            MAIN / "trace.c", Path(__file__).with_name("esp32p4_trace.c"),
+                            "-o", executable], check=True)
+            subprocess.run([executable], check=True)
+
     def test_icn_snapshots(self):
         with tempfile.TemporaryDirectory() as temp:
             executable = Path(temp) / "snapshots"

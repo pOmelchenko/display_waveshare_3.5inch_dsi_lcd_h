@@ -5,6 +5,7 @@
 #include "esp_timer.h"
 #include "experiment.h"
 #include "icn6211.h"
+#include "diag.h"
 
 static bool number(const char *arg, unsigned *out)
 {
@@ -24,7 +25,11 @@ static void execute(const char *cmd)
 {
     unsigned n;
     lab.activity = esp_timer_get_time();
-    if (!strcmp(cmd, "status") || !strcmp(cmd, "stats") || !strcmp(cmd, "touch status")) {
+    if (!strncmp(cmd, "diag ", 5)) {
+        if (!diag_command(cmd + 5)) {
+            puts("REJECTED");
+        }
+    } else if (!strcmp(cmd, "status") || !strcmp(cmd, "stats") || !strcmp(cmd, "touch status")) {
         status();
     } else if (!strcmp(cmd, "wake") || !strcmp(cmd, "video start")) {
         lab.remaining = 0;
@@ -68,7 +73,7 @@ static void execute(const char *cmd)
                lab.mode == BASELINE && !lab.remaining) {
         lab.remaining = n;
     } else {
-        puts("help | status | stats | probe | dump | diff | snapshots on/off | baseline | black\n"
+        puts("diag help | help | status | stats | probe | dump | diff | snapshots on/off | baseline | black\n"
              "video start/stop | sleep lp11/ulps/phy_off/touch_wake | wake | touch status\n"
              "touch wake on/off | autosleep SECONDS | cycle ulps COUNT");
     }
@@ -85,6 +90,7 @@ void command_poll(void)
             if (used && used < sizeof(line)) {
                 line[used] = 0;
                 execute(line);
+                printf("DONE %s\n", line);
             }
             used = 0;
             break;

@@ -22,6 +22,7 @@
 #include "motion.h"
 #if WS35H_EXPERIMENT
 #include "experiment.h"
+#include "diag.h"
 #endif
 
 static const char *const TAG = "ws35h";
@@ -66,6 +67,9 @@ void draw_cross(uint8_t *frame)
 
 void app_main(void)
 {
+#if WS35H_EXPERIMENT
+    diag_prepare();
+#endif
     ESP_LOGI(TAG, "35H display test. Enabling internal D-PHY power.");
     esp_ldo_channel_handle_t phy_power;
     const esp_ldo_channel_config_t ldo = { .chan_id = 3, .voltage_mv = 2500 };
@@ -101,11 +105,9 @@ void app_main(void)
     ESP_ERROR_CHECK(esp_lcd_new_dsi_bus(&bus_config, &bus));
 
 #if WS35H_EXPERIMENT
+    mipi_dsi_host_ll_enable_bta(MIPI_DSI_LL_GET_HOST(0), false);
     mipi_dsi_host_ll_enable_tx_eotp(MIPI_DSI_LL_GET_HOST(0), false, false);
-    if (WS35H_DELAY_MS) {
-        vTaskDelay(pdMS_TO_TICKS(WS35H_DELAY_MS) + 1);
-    }
-    snapshot("after-phy");
+    diag_after_phy();
 #endif
     const esp_lcd_dpi_panel_config_t dpi = {
         .virtual_channel = 0,
@@ -167,10 +169,14 @@ void app_main(void)
     void *task = WS35H_INTERACTIVE ? xTaskGetCurrentTaskHandle() : NULL;
     ESP_ERROR_CHECK(esp_lcd_dpi_panel_register_event_callbacks(panel, &events, task));
 #if WS35H_EXPERIMENT
-    snapshot("before-video");
-    ESP_ERROR_CHECK(phy_stop(true) ? ESP_OK : ESP_ERR_TIMEOUT);
-#endif
+    ESP_ERROR_CHECK(phy_stop(lab.mode != LP11) ? ESP_OK : ESP_ERR_TIMEOUT);
+    if (lab.mode == BASELINE) {
+        pulse();
+        ESP_ERROR_CHECK(esp_lcd_panel_init(panel));
+    }
+#else
     ESP_ERROR_CHECK(esp_lcd_panel_init(panel));
+#endif
 #if ESP_IDF_VERSION < ESP_IDF_VERSION_VAL(6, 1, 0)
     // 5.5.4 switches to automatic clock control in esp_lcd_panel_init().
     mipi_dsi_host_ll_set_clock_lane_state(host, MIPI_DSI_LL_CLOCK_LANE_STATE_HS);

@@ -4,6 +4,7 @@
 #include "hal/mipi_dsi_host_ll.h"
 #include "hal/mipi_dsi_phy_ll.h"
 #include "experiment.h"
+#include "diag.h"
 
 #define HOST MIPI_DSI_LL_GET_HOST(0)
 
@@ -58,7 +59,11 @@ bool phy_stop(bool hs)
     }
     mipi_dsi_host_ll_set_clock_lane_state(HOST, hs ? MIPI_DSI_LL_CLOCK_LANE_STATE_HS
                                                    : MIPI_DSI_LL_CLOCK_LANE_STATE_LP);
-    return wait_idle(hs);
+    bool ok = wait_idle(hs);
+    if (ok && !hs) {
+        pulse();
+    }
+    return ok;
 }
 
 bool phy_ulps(void)
@@ -74,11 +79,11 @@ bool phy_ulps(void)
             return false;
         }
     }
-    printf("D0 status=%x\n", (unsigned)HOST->phy_status.val);
     HOST->phy_ulps_ctrl.phy_txrequlpsclk = 1;
     end = esp_timer_get_time() + 20000;
     do {
         if (phy_in_ulps()) {
+            pulse();
             return true;
         }
     } while (esp_timer_get_time() < end);
@@ -129,5 +134,9 @@ bool phy_wake(display_mode_t from)
         mipi_dsi_phy_ll_enable_clock_lane(HOST, true);
         mipi_dsi_phy_ll_force_pll(HOST, true);
     }
-    return wait_idle(from == VIDEO_STOP);
+    bool ok = wait_idle(from == VIDEO_STOP);
+    if (ok && from == ULPS) {
+        pulse();
+    }
+    return ok;
 }

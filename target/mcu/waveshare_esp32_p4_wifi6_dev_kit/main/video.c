@@ -8,6 +8,10 @@
 #include "hal/mipi_dsi_host_ll.h"
 #include "experiment.h"
 #include "motion.h"
+#include "diag.h"
+
+int64_t frame_end;
+unsigned pattern;
 #include "profile.h"
 
 enum { RUNNING, LAST_FRAME, DRAINING, STOPPED };
@@ -50,6 +54,8 @@ void experiment_vsync(void)
         dsi_brg_dev_t *bridge = MIPI_DSI_LL_GET_BRG(0);
         mipi_dsi_brg_ll_enable_dpi_output(bridge, false);
         mipi_dsi_brg_ll_update_dpi_config(bridge);
+        frame_end = esp_timer_get_time();
+        pulse();
         atomic_store(&gate, STOPPED);
     }
 }
@@ -101,7 +107,12 @@ bool video_start(void)
     atomic_store(&gate, RUNNING);
     back = 1;
     stamp = 0;
-    return esp_lcd_panel_init(panel) == ESP_OK && video_progress();
+    pulse();
+    bool ok = esp_lcd_panel_init(panel) == ESP_OK && video_progress();
+    if (ok) {
+        pulse();
+    }
+    return ok;
 }
 
 static bool submit(void)
@@ -113,8 +124,11 @@ static bool submit(void)
 
 bool video_marker(bool black)
 {
-    if (black) {
-        memset(frames[back], 0, WIDTH * HEIGHT * 3);
+    if (black || pattern) {
+        uint8_t *rgb = frames[back];
+        for (unsigned i = 0; i < WIDTH * HEIGHT * 3; i++) {
+            rgb[i] = !black && (pattern == 4 || pattern == i % 3 + 1) ? 255 : 0;
+        }
     } else {
         draw_cross(frames[back]);
     }
