@@ -86,6 +86,19 @@ class TraceTests(unittest.TestCase):
                       for v, t in [(1, 123), (0, 200), (1, 500)]]
         self.assertEqual(analyze.intervals(timestamps)[2]["recurrence_us"], 377)
 
+    def test_boot_selection(self):
+        banner = ["BOOT mode profile delay_ms", "START lp11 full 125 phy_at=100 idf=v6.1.1"]
+        self.assertEqual(measure.confirm_start(banner, "lp11 full 125"), "v6.1.1")
+        with self.assertRaises(RuntimeError):
+            measure.confirm_start(banner, "lp11 full 0")
+        for which in ("cold", "warm"):
+            runs = list(measure.scenarios(which))
+            self.assertEqual(len(runs), 18)
+            self.assertEqual([int(selection.split()[-1]) for _, selection, _ in runs], measure.DELAYS)
+        for name, _, commands in measure.scenarios("loss"):
+            if name in ("A3-ulps", "A3-phy_off", "A3-black"):
+                self.assertFalse(any("profile" in cmd for cmd in commands))
+
     def test_cancel_uart(self):
         class UART:
             def write(self, payload):

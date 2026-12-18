@@ -92,10 +92,7 @@ class Board:
             time.sleep(.15)
             self.uart.rts = False
         lines = self.wait("READY", 15, None if selection == "video passive 0" else selection)
-        banner = next((x for x in lines if x.startswith("START ")), "")
-        if not banner.startswith("START " + selection + " "):
-            raise RuntimeError("unconfirmed boot selection " + banner)
-        return banner.split("idf=")[-1]
+        return confirm_start(lines, selection)
 
     def command(self, cmd, cancel=None):
         self.send(cmd)
@@ -151,14 +148,47 @@ def scenarios(which):
             yield "A5-" + order, "video passive 0", commands
 
 
-def reconnect(port, timeout=300):
-    # An operator must actually disconnect and reconnect the whole powered fixture.
-    deadline = time.monotonic() + timeout
-    for exists in (False, True):
-        while Path(port).exists() != exists:
-            if time.monotonic() >= deadline:
-                raise TimeoutError("power cycle")
-            time.sleep(.02)
+def observe_power_cycle(port, log, selection, timeout=300):
+    """Arm after verified baseline, then accept only a fresh boot prompt.
+
+    Some USB drivers keep the pathname during loss. An operator must also
+    confirm full power removal. A banner alone is never evidence of this.
+    """
+    import serial
+    board = Board(port, log)
+    try:
+        # Opening a UART can pulse reset. Get that boot out of the way.
+        board.start("video passive 0", True)
+        board.command("status")
+        print("Armed. Remove all power, wait 10 seconds, then reconnect.", flush=True)
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            try:
+                lines = board.wait("READY", deadline - time.monotonic(), selection)
+            except (OSError, serial.SerialException):
+                board.uart.close()
+                while time.monotonic() < deadline:
+                    time.sleep(.05)
+                    try:
+                        board = Board(port, log)
+                        break
+                    except (OSError, serial.SerialException):
+                        continue
+                continue
+            if not any(x.startswith("BOOT ") for x in lines):
+                raise RuntimeError("missed boot prompt")
+            return board, confirm_start(lines, selection)
+        raise TimeoutError("no new boot")
+    except BaseException:
+        board.uart.close()
+        raise
+
+
+def confirm_start(lines, selection):
+    banner = next((x for x in lines if x.startswith("START ")), "")
+    if not banner.startswith("START " + selection + " "):
+        raise RuntimeError("unconfirmed boot selection " + banner)
+    return banner.split("idf=")[-1]
 
 
 def run(args):
@@ -186,11 +216,12 @@ def run(args):
             print(name, selection, flush=True)
             cold = args.scenario == "cold"
             if cold:
-                print("Waiting for full power removal and reconnection", flush=True)
-                reconnect(args.port)
-            board = Board(args.port, log)
+                board, idf = observe_power_cycle(args.port, log, selection)
+            else:
+                board = Board(args.port, log)
             try:
-                idf = board.start(selection, not cold)
+                if not cold:
+                    idf = board.start(selection, True)
                 for j, command in enumerate(commands):
                     cancel = args.cancel if command.startswith(("diag loss ", "diag trace ")) else None
                     lines = board.command(command, cancel)
