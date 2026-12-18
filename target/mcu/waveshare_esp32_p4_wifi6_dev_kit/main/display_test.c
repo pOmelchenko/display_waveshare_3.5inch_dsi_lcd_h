@@ -20,6 +20,9 @@
 
 #include "profile.h"
 #include "motion.h"
+#if WS35H_EXPERIMENT
+#include "experiment.h"
+#endif
 
 static const char *const TAG = "ws35h";
 static atomic_uint refresh_count;
@@ -29,6 +32,9 @@ static atomic_uint vsync_count;
 static bool count_vsync(esp_lcd_panel_handle_t panel,
                         esp_lcd_dpi_panel_event_data_t *event, void *ctx)
 {
+#if WS35H_EXPERIMENT
+    experiment_vsync();
+#endif
     atomic_fetch_add_explicit(&vsync_count, 1, memory_order_relaxed);
     return false;
 }
@@ -45,7 +51,7 @@ static bool count_refresh(esp_lcd_panel_handle_t panel,
     return wake == pdTRUE;
 }
 
-static void draw_cross(uint8_t *frame)
+void draw_cross(uint8_t *frame)
 {
     for (int y = 0; y < HEIGHT; y++) {
         for (int x = 0; x < WIDTH; x++) {
@@ -94,6 +100,13 @@ void app_main(void)
     esp_lcd_dsi_bus_handle_t bus;
     ESP_ERROR_CHECK(esp_lcd_new_dsi_bus(&bus_config, &bus));
 
+#if WS35H_EXPERIMENT
+    mipi_dsi_host_ll_enable_tx_eotp(MIPI_DSI_LL_GET_HOST(0), false, false);
+    if (WS35H_DELAY_MS) {
+        vTaskDelay(pdMS_TO_TICKS(WS35H_DELAY_MS) + 1);
+    }
+    snapshot("after-phy");
+#endif
     const esp_lcd_dpi_panel_config_t dpi = {
         .virtual_channel = 0,
         .dpi_clk_src = MIPI_DSI_DPI_CLK_SRC_APLL,
@@ -153,6 +166,10 @@ void app_main(void)
     };
     void *task = WS35H_INTERACTIVE ? xTaskGetCurrentTaskHandle() : NULL;
     ESP_ERROR_CHECK(esp_lcd_dpi_panel_register_event_callbacks(panel, &events, task));
+#if WS35H_EXPERIMENT
+    snapshot("before-video");
+    ESP_ERROR_CHECK(phy_stop(true) ? ESP_OK : ESP_ERR_TIMEOUT);
+#endif
     ESP_ERROR_CHECK(esp_lcd_panel_init(panel));
 #if ESP_IDF_VERSION < ESP_IDF_VERSION_VAL(6, 1, 0)
     // 5.5.4 switches to automatic clock control in esp_lcd_panel_init().
@@ -166,7 +183,9 @@ void app_main(void)
     ESP_LOGI(TAG, "LP VSA/VBP/VFP/VACT=%u/%u/%u/%u",
              (unsigned)host->vid_mode_cfg.lp_vsa_en, (unsigned)host->vid_mode_cfg.lp_vbp_en,
              (unsigned)host->vid_mode_cfg.lp_vfp_en, (unsigned)host->vid_mode_cfg.lp_vact_en);
-#if WS35H_INTERACTIVE
+#if WS35H_EXPERIMENT
+    experiment_run(panel, frames, &refresh_count, &vsync_count);
+#elif WS35H_INTERACTIVE
     ESP_LOGI(TAG, "480x800 RGB888, motion and touch. Video started.");
 #if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(6, 1, 0)
     motion_run(panel, frames, &refresh_count, &vsync_count);
