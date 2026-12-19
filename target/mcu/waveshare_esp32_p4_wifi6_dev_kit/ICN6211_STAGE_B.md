@@ -198,7 +198,47 @@ There was no continuous readback during the gap. This leaves the lifetime
 of `C1` and the precise cause of its loss open. Even the check at the
 end of the gap could have disturbed the bridge.
 
-![Local bus bursts in the control, direct clear, switch and retain trials](stage-b/routes.svg)
+The diagram covers the first 10 s from the first local I²C START of
+each capture. The left edge of each label marks the data ACK of a
+write to `2A` or `56`, rounded to the nearest 50 ms. Label width
+only makes the byte readable. Two adjacent `01` labels show separate
+writes in `prepare` and `setup`. The latter also writes `56=92`.
+The [burst table](stage-b/bursts.csv) preserves the individual times.
+
+![Local writes to 2A and 56 in the control, clear, switch and retain trials](stage-b/routes.svg)
+
+<details>
+<summary>Show editable WaveDrom source</summary>
+
+```wavedrom
+{"signal": [
+    ["control",
+      {"name": "2A", "wave": "4....z....................................5....3....z..........4....z.......................................................................................................5....3....z...........4....z....", "period": 0.5, "data": "49 01 01 49 01 01 49"},
+      {"name": "56", "wave": "z.7....z.......................................3....z.............7....z.........................................................................................................3....z.............7....z..", "period": 0.5, "data": "93 92 93 92 93"}
+    ],
+    {},
+    ["clear",
+      {"name": "2A", "wave": "4....z....................................5....3....z..........4....z.......................................................................................................5....3....z..........4....z.....", "period": 0.5, "data": "49 01 01 49 01 01 49"},
+      {"name": "56", "wave": "z.7....z.......................................3....z.............7....z.........................................................................................................3....z.............7....z..", "period": 0.5, "data": "93 92 93 92 93"}
+    ],
+    {},
+    ["switch",
+      {"name": "2A", "wave": "4....z....................................5....3....z..........4....z.......................................................................................................5....3....z...........4....z....", "period": 0.5, "data": "49 01 01 49 01 01 49"},
+      {"name": "56", "wave": "z.7....z.......................................3....z.............7....z.........................................................................................................3....z.............7....z..", "period": 0.5, "data": "93 92 93 92 93"}
+    ],
+    {},
+    ["retain",
+      {"name": "2A", "wave": "4....z....................................5....3....z..........4....z.........................................................................5....3....z...................................................", "period": 0.5, "data": "49 01 01 49 01 01"},
+      {"name": "56", "wave": "z.7....z.......................................3....z.............7....z...........................................................................3....z...................................................", "period": 0.5, "data": "93 92 93 92"}
+    ]
+  ],
+  "config": {"skin": "narrower"},
+  "head": {"text": "Local I²C data ACKs     ·     Seconds from first local START     ·     100 ms per division", "tick": "0 0.1", "every": 10},
+  "foot": {"text": "Bars   49       ·       Internal   93       ·       Prepare   01       ·       Setup   01 and 92       ·       Left edge marks the ACK"}
+}
+```
+
+</details>
 
 The first three plotted records contain identical sequences of 70 local
 writes. `retain` matches the first 66, with the second `prepare` earlier
@@ -218,7 +258,36 @@ A short during hookup was corrected before the trials. The clock face
 worked and EN was about 3.3 V at idle. CH3 stayed on the released button
 line. These runs used the restored read-only image, with no button action.
 
+For the two four-second trials, each I²C label begins at the first
+START of a burst. B, I, P and S stand for `bars`, `internal`, `prepare`
+and `setup`. Burst starts and EN edges use the nearest 25 ms. The
+annotations give the measured low widths before rounding.
+
 ![One EN pulse at recovery in the passive run and an extra pulse with a read group](stage-b/enable.svg)
+
+<details>
+<summary>Show editable WaveDrom source</summary>
+
+```wavedrom
+{"signal": [
+    ["en-4s",
+      {"name": "I²C", "wave": "4...7...z......................................................................................................................................................5...z......3...z.........", "period": 0.5, "data": "B I P S"},
+      {"name": "EN", "wave": "1...................................................................................................................................................................0...1...............", "period": 0.5, "node": "..........................................................................................................................................A........................B"}
+    ],
+    {},
+    ["en-read",
+      {"name": "I²C", "wave": "4...7...z..........................................................5...z......3...z............................4...7...z.......................................5...z......3...z.........", "period": 0.5, "data": "B I P S B I P S"},
+      {"name": "EN", "wave": "1.......................................................................0...1.......................................................................................0...1...............", "period": 0.5, "node": "..............................................C........................D..................................................................E........................F"}
+    ]
+  ],
+  "edge": ["A->B 100.826 ms low", "C->D 100.862 ms low", "E->F 100.858 ms low"],
+  "config": {"skin": "narrower"},
+  "head": {"text": "EN during a 4 s stop     ·     Seconds from first local START     ·     50 ms per division", "tick": "0 0.05", "every": 10},
+  "foot": {"text": "B   bars (2A=49)        I   internal (56=93)        P   prepare (2A=01)        S   setup (24 writes)"}
+}
+```
+
+</details>
 
 | Scope file | ESP run | Time from final VSYNC to restart request | EN low intervals from first local START | Visual check |
 |---|---:|---:|---|---|

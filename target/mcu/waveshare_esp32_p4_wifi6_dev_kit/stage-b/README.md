@@ -34,19 +34,27 @@ compare intervals within a clock. Do not subtract their timestamps.
   CH1 and CH2 are SDA and SCL respectively in these three files.
   The low durations refer to the extended lows around the EN pulse.
 
-The [EN plot](enable.svg) uses burst start times and threshold crossings.
-The [route plot](routes.svg) shows the first ten seconds of local traffic
-after alignment. Marker positions encode time. Vertical offsets separate
-adjacent symbols. Neither plot interpolates register values between events.
-
 ## WaveDrom
 
-The [stage B report](../ICN6211_STAGE_B.md) embeds the editable WaveJSON
-under each digital waveform. Expand **Show editable WaveDrom source** to
-copy a block into a [WaveDrom editor](https://wavedrom.com/editor.html).
-GitHub displays the checked-in SVG files [i2c-bist](i2c-bist.svg) and
-[en-edges](en-edges.svg) without JavaScript or a rendering service.
-Only the two derived digital excerpts are in the report.
+All four diagrams in the [stage B report](../ICN6211_STAGE_B.md) have
+editable WaveJSON under the SVG preview. Expand **Show editable WaveDrom
+source** to copy a block into a [WaveDrom editor](https://wavedrom.com/editor.html).
+GitHub displays the local SVG files without JavaScript or a rendering
+service.
+
+| Diagram | Time per `wave` character | Source |
+|---|---|---|
+| [BIST enable write](i2c-bist.svg) | 2 µs | `en-4s` SCL and SDA samples |
+| [DSI trials](routes.svg) | 50 ms | `ack_2a_us` and `ack_56_us` in [bursts.csv](bursts.csv) |
+| [EN comparison](enable.svg) | 25 ms | `start_us` in [bursts.csv](bursts.csv) and falling and rising edges in [en-intervals.csv](en-intervals.csv) |
+| [EN edges](en-edges.svg) | 20 µs falling, 2 µs rising | `en-4s` on all four channels |
+
+The two overview diagrams align captures at their first local START.
+Each division contains two characters. Round each event time to the
+nearest character. The left edge of a colored label marks that event.
+Label widths convey neither burst duration nor register state between
+writes. The EN signal follows measured crossings. Use the CSV tables for
+intervals shorter than the plotting resolution.
 
 To rebuild, run these commands from the ESP32-P4 target directory with
 Python 3, Node.js and npm. The first use may download the
