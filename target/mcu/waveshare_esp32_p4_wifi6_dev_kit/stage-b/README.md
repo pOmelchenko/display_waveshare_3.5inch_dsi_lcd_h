@@ -39,6 +39,29 @@ The [route plot](routes.svg) shows the first ten seconds of local traffic
 after alignment. Marker positions encode time. Vertical offsets separate
 adjacent symbols. Neither plot interpolates register values between events.
 
+## WaveDrom
+
+The [stage B report](../ICN6211_STAGE_B.md) embeds the editable WaveJSON
+under each digital waveform. Expand **Show editable WaveDrom source** to
+copy a block into a [WaveDrom editor](https://wavedrom.com/editor.html).
+GitHub displays the checked-in SVG files [i2c-bist](i2c-bist.svg) and
+[en-edges](en-edges.svg) without JavaScript or a rendering service.
+Only the two derived digital excerpts are in the report.
+
+To rebuild, run these commands from the ESP32-P4 target directory with
+Python 3, Node.js and npm. The first use may download the
+[WaveDrom CLI](https://github.com/wavedrom/wavedrom#cli).
+The renderer uses the report as input and requires no scope or raw BIN.
+
+```sh
+npm exec --package=wavedrom@3.11.1 -- python3 stage-b/render_wavedrom.py
+npm exec --package=wavedrom@3.11.1 -- python3 stage-b/render_wavedrom.py --check
+```
+
+Keep the source block immediately below the local image inside the
+existing `details` element. `--check` compares freshly rendered SVGs
+with the saved files. It does not reprocess the private analog samples.
+
 ## ESP32-P4
 
 - [host.csv](host.csv) records the six bench trials in the order
@@ -60,5 +83,5 @@ adjacent symbols. Neither plot interpolates register values between events.
   An empty result byte on an error must stay empty. `contacts` is the
   touch count, not the number of I²C polls.
 
-Only derived tables and diagrams are included. Waveforms, console logs,
-bench patches, firmware images and backups stay local.
+Raw waveforms, console logs, bench patches, firmware images and backups
+stay local.

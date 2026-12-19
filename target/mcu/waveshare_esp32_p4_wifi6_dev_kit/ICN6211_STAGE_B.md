@@ -70,6 +70,35 @@ the internal clock. These are configuration values. Actual clocks were
 not probed. `7A=C1` selects DSI configuration and `7A=3E` selects I²C
 configuration. None of the captured local writes targets `7A`.
 
+### The local write that enables BIST
+
+In `en-4s` the third transfer started at 2.182 ms and stopped at
+2.566 ms after the first local START. The data ACK was at 2.542 ms.
+The two lower traces show the actual clock and data samples at a
+1.5 V threshold, including the clock pulse before STOP. Each WaveJSON
+character covers 2 µs and each grid division spans 4 µs. The upper
+rows decode SDA on SCL rising edges. `A` denotes a low ACK bit.
+
+![SCL and SDA for the 0x58, 0x2A, 0x49 write, with three ACKs](stage-b/i2c-bist.svg)
+
+<details>
+<summary>Show editable WaveDrom source</summary>
+
+```wavedrom
+{"signal": [
+    {"name": "Byte", "wave": "z............3.........................................................4...........................................................5..........................................................z...............", "period": 0.5, "data": ["0x58 (0x2C W)", "0x2A (register)", "0x49 (BIST)"]},
+    {"name": "Bits", "wave": "z............=.....=....=......=.....=......=......=.....=......5......=......=.....=.....=.....=......=......=......=.....5.......=......=.....=.....=......=.....=......=......=.....5......z...............", "period": 0.5, "data": "0 1 0 1 1 0 0 0 A 0 0 1 0 1 0 1 0 A 0 1 0 0 1 0 0 1 A"},
+    {"name": "SCL", "wave": "1..........0....1.0..1..0..1..0...1.0...1.0....1.0....1.0...1..0...1.0.....1.0..1..0...1.0...1.0...1.0....1.0....1.0....1.0...1.0......1.0...1.0...1.0...1.0....1.0...1.0....1.0....1.0...1.0.....1...........", "period": 0.5},
+    {"name": "SDA", "wave": "1.....0...........1.....0......1............0.......................1..0............1....0......1......0......1.....0..........1....0.....1.....0............1.....0.............1...0......1..0......1.......", "period": 0.5}
+  ],
+  "config": {"skin": "narrower"},
+  "head": {"text": "35H   /   en-4s     ·     2.170–2.580 ms     ·     2 µs per sample"},
+  "foot": {"text": "CH2 = SCL      CH1 = SDA      A = ACK      Threshold 1.5 V"}
+}
+```
+
+</details>
+
 ## Startup and passive stops
 
 The first four captures were taken around power application before the
@@ -223,6 +252,56 @@ The low level meets the documented reset condition if the supply is valid.
 A collapsing supply or pull-up could also take EN and both bus lines low.
 The EN traces alone cannot establish that the Nuvoton actively pulls EN
 down, or that a reset caused the `7A` change in a different trial.
+
+### EN and the local bus at both edges
+
+The two windows show opposite ends of the same 100.826 ms pulse in
+`en-4s`. The bottom window magnifies time by 10×. CH3 is the button,
+CH4 is EN. The extended lows on SCL and SDA follow EN. Their
+returns are only one sample apart. A 2 µs sample interval limits any
+inference about their order.
+
+![The EN pulse starts before the extended SCL and SDA lows while the button stays high](stage-b/en-edges.svg)
+
+<details>
+<summary>Show editable WaveDrom source</summary>
+
+```wavedrom
+{"signal": [
+    ["Fall",
+      {"name": "EN", "wave": "1......0............................................................................................"},
+      {"name": "SCL", "wave": "1.....................................................................................0............."},
+      {"name": "SDA", "wave": "1..........................................................................................0........"},
+      {"name": "Button", "wave": "1..................................................................................................."}
+    ],
+    {},
+    ["Rise",
+      {"name": "EN", "wave": "0........................................................1.........................................."},
+      {"name": "SCL", "wave": "0............................1......................................................................"},
+      {"name": "SDA", "wave": "0...........................1......................................................................."},
+      {"name": "Button", "wave": "1..................................................................................................."}
+    ]
+  ],
+  "config": {"skin": "narrower"},
+  "head": {"text": "35H   /   en-4s     ·     Falling edges from 4092.500 ms     ·     20 µs per division"},
+  "foot": {"text": "Rising edges from 4193.350 ms     ·     2 µs per division     ·     10× zoom"}
+}
+```
+
+</details>
+
+| Signal | Falling edge in ms | Rising edge in ms |
+|---|---:|---:|
+| EN | 4,092.638 | 4,193.464 |
+| SCL | 4,094.204 | 4,193.408 |
+| SDA | 4,094.308 | 4,193.406 |
+
+Times use the original 2 µs samples from the first local START.
+The upper plot shows every tenth sample. The lower plot shows each
+sample. All four signals use the same 1 V falling and 2 V rising
+thresholds as the pulse table. These digital traces omit the analog
+slope. VDD1 was unmeasured.
+See [how to regenerate the diagrams](stage-b/README.md#wavedrom).
 
 ### Repeating the read-only comparison
 
