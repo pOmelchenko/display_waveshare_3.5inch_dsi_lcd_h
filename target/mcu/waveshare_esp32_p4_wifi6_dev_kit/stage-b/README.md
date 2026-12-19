@@ -1,0 +1,64 @@
+# Stage B measurement tables
+
+These are derived data for the [35H bench report](../ICN6211_STAGE_B.md).
+The scope and ESP clocks have different origins. Match runs by name and
+compare intervals within a clock. Do not subtract their timestamps.
+
+## Rigol DHO924S
+
+- [captures.csv](captures.csv) identifies 23 distinct Memory BIN files by
+  SHA-256. `window_s` covers the whole file, including pretrigger samples.
+  `end_from_start_s` gives the time left after the first observed local I²C
+  START. `release_to_start_ms` measures the delay from the final rising
+  crossing of 1.5 V on CH3 to that START in the four button trials.
+  Both fields are empty when there was no START. Rates are per channel.
+- [bursts.csv](bursts.csv) groups adjacent local writes. Split when the gap
+  from STOP to the next START exceeds 10 ms. The longest gap within a
+  burst was 0.710 ms and the shortest between bursts was 101.330 ms.
+  Times are microseconds from each capture's first START. `start_us` and
+  `stop_us` bracket a burst. `ack_2a_us` and `ack_56_us` locate the rising
+  clock edge of the data byte ACK for the indicated register if present.
+  Fractional digits retain conversions between units. At 500 kSa/s the
+  sample interval is 2 µs.
+- [sequences.csv](sequences.csv) gives every register and value in each
+  distinct burst, in bus order. Join on `sequence` and order by `ordinal`,
+  then `position` within the capture. The one-based write index equals
+  `first_write + position - 1`. Each row expands to wire byte `58`,
+  register and data with an ACK after each byte. This preserves the
+  byte stream and selected timings. Electrical checks and arbitrary
+  per-bit timing require the private waveforms.
+- [en-intervals.csv](en-intervals.csv) uses the same START origin in
+  milliseconds. `off_ack_ms` marks the `2A=01` ACK in `prepare`.
+  `last_stop_to_fall_ms` starts at the end of `2F=40`.
+  `setup_index` points to the first write after EN rises.
+  CH1 and CH2 are SDA and SCL respectively in these three files.
+  The low durations refer to the extended lows around the EN pulse.
+
+The [EN plot](enable.svg) uses burst start times and threshold crossings.
+The [route plot](routes.svg) shows the first ten seconds of local traffic
+after alignment. Marker positions encode time. Vertical offsets separate
+adjacent symbols. Neither plot interpolates register values between events.
+
+## ESP32-P4
+
+- [host.csv](host.csv) records the six bench trials in the order
+  `control-1`, `control-2`, `clear`, `control`, `switch`, `retain`.
+  The first two have no paired scope file. Time is in microseconds
+  from the firmware's stopped-state timestamp. `delay` is the pacing
+  control. A `request` row holds the intended value. Only a `valid`
+  read returns a measured byte. Empty fields denote missing or
+  inapplicable data. Errors have no byte. Register, value and interrupt
+  words are hexadecimal.
+- [en-runs.csv](en-runs.csv) records all four later read-only firmware
+  runs. The scope names by run number are 1 `en-6s`, 2 `en-4s`, 3 no
+  paired file and 4 `en-read`. `frame_us` is the firmware's final VSYNC
+  marker on its monotonic clock. `frame_to_restart_us` ends at the
+  host restart request. `ESP_wake_us` measures host recovery. VSYNC
+  and DMA columns are rates in Hz. GT911 availability is a flag.
+- [en-reads.csv](en-reads.csv) measures microseconds from `frame_us`.
+  Register, value, DSI interrupt and PHY words are hexadecimal.
+  An empty result byte on an error must stay empty. `contacts` is the
+  touch count, not the number of I²C polls.
+
+Only derived tables and diagrams are included. Waveforms, console logs,
+bench patches, firmware images and backups stay local.

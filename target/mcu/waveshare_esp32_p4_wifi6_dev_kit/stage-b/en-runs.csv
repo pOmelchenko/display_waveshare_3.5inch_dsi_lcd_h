@@ -1,0 +1,5 @@
+run,command,profile,frame_us,frame_to_restart_us,ESP_wake_us,phy_stop_hex,rows,errors,no_reply,host_err_delta,GT911,i2c_io_errors,before_vsync,before_dma,after_vsync,after_dma
+1,diag loss video_stop 6000,passive,28409288,6000735,109985,1539,0,0,0,0,1,0,60.0033,60.0033,60.0,60.0
+2,diag loss video_stop 4000,passive,27575957,4004066,119985,1539,0,0,0,0,1,0,59.9975,59.9975,59.9997,59.9997
+3,diag loss video_stop 4000 1700,bist,160829989,4010034,119985,1539,6,1,0,2,1,0,59.999,59.999,59.9981,59.9981
+4,diag loss video_stop 4000 1700,bist,254006685,4003338,109989,1539,6,1,0,2,1,0,59.9977,59.9977,59.9995,59.9995

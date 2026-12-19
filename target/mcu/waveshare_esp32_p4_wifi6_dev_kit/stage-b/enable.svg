@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="385" viewBox="0 0 1100 385" font-family="DejaVu Sans, sans-serif">
+<title>EN pulses during two four-second video stops</title><desc>The passive run has one EN pulse near recovery. The run with six read attempts has an additional pulse near 1.8 seconds.</desc>
+<rect width="1100" height="385" fill="#f8fafc"/>
+<text x="24.00" y="36" text-anchor="start" font-size="23" fill="#24384b" font-weight="700">EN pulses during two four-second video stops</text>
+<text x="24.00" y="64" text-anchor="start" font-size="16" fill="#24384b" font-weight="400">Seconds from the first local I²C START in each capture. Symbols mark the first START of each burst.</text>
+<g transform="translate(34.00 98)" fill="#b6401f"><circle r="6"/></g>
+<text x="50.00" y="103" text-anchor="start" font-size="15" fill="#b6401f" font-weight="600">Bars  ·  2A=49</text>
+<g transform="translate(260.00 98)" fill="#884295"><path d="M0 -7L6 5H-6Z"/></g>
+<text x="276.00" y="103" text-anchor="start" font-size="15" fill="#884295" font-weight="600">Internal  ·  56=93</text>
+<g transform="translate(486.00 98)" fill="#155fa3"><path d="M0 -7L7 0 0 7 -7 0Z"/></g>
+<text x="502.00" y="103" text-anchor="start" font-size="15" fill="#155fa3" font-weight="600">Prepare  ·  2A=01</text>
+<g transform="translate(712.00 98)" fill="#087264"><rect x="-5.5" y="-5.5" width="11" height="11"/></g>
+<text x="728.00" y="103" text-anchor="start" font-size="15" fill="#087264" font-weight="600">Setup  ·  24 writes</text>
+<path d="M930.00 98L954.00 98" stroke="#212a3c" stroke-width="3"/>
+<text x="965.00" y="103" text-anchor="start" font-size="15" fill="#24384b" font-weight="600">EN level</text>
+<path d="M153.00 128L153.00 332" stroke="#d4dee8" stroke-width="1"/>
+<text x="153.00" y="354" text-anchor="middle" font-size="14" fill="#24384b" font-weight="400">0 s</text>
+<path d="M253.00 128L253.00 332" stroke="#d4dee8" stroke-width="1"/>
+<text x="253.00" y="354" text-anchor="middle" font-size="14" fill="#24384b" font-weight="400">0.5 s</text>
+<path d="M353.00 128L353.00 332" stroke="#d4dee8" stroke-width="1"/>
+<text x="353.00" y="354" text-anchor="middle" font-size="14" fill="#24384b" font-weight="400">1 s</text>
+<path d="M453.00 128L453.00 332" stroke="#d4dee8" stroke-width="1"/>
+<text x="453.00" y="354" text-anchor="middle" font-size="14" fill="#24384b" font-weight="400">1.5 s</text>
+<path d="M553.00 128L553.00 332" stroke="#d4dee8" stroke-width="1"/>
+<text x="553.00" y="354" text-anchor="middle" font-size="14" fill="#24384b" font-weight="400">2 s</text>
+<path d="M653.00 128L653.00 332" stroke="#d4dee8" stroke-width="1"/>
+<text x="653.00" y="354" text-anchor="middle" font-size="14" fill="#24384b" font-weight="400">2.5 s</text>
+<path d="M753.00 128L753.00 332" stroke="#d4dee8" stroke-width="1"/>
+<text x="753.00" y="354" text-anchor="middle" font-size="14" fill="#24384b" font-weight="400">3 s</text>
+<path d="M853.00 128L853.00 332" stroke="#d4dee8" stroke-width="1"/>
+<text x="853.00" y="354" text-anchor="middle" font-size="14" fill="#24384b" font-weight="400">3.5 s</text>
+<path d="M953.00 128L953.00 332" stroke="#d4dee8" stroke-width="1"/>
+<text x="953.00" y="354" text-anchor="middle" font-size="14" fill="#24384b" font-weight="400">4 s</text>
+<path d="M1053.00 128L1053.00 332" stroke="#d4dee8" stroke-width="1"/>
+<text x="1053.00" y="354" text-anchor="middle" font-size="14" fill="#24384b" font-weight="400">4.5 s</text>
+<text x="24.00" y="154" text-anchor="start" font-size="17" fill="#24384b" font-weight="600">en-4s</text>
+<path d="M153.00 149L1053.00 149" stroke="#b3c5d6" stroke-width="1.5"/>
+<g transform="translate(153.00 149)" fill="#b6401f"><circle r="6"/></g>
+<g transform="translate(173.78 149)" fill="#884295"><path d="M0 -7L6 5H-6Z"/></g>
+<g transform="translate(950.31 149)" fill="#155fa3"><path d="M0 -7L7 0 0 7 -7 0Z"/></g>
+<g transform="translate(1001.72 149)" fill="#087264"><rect x="-5.5" y="-5.5" width="11" height="11"/></g>
+<text x="24.00" y="193" text-anchor="start" font-size="14" fill="#24384b" font-weight="400">EN</text>
+<rect x="971.53" y="161" width="20.17" height="49" fill="#f9d6b7"/>
+<text x="963.53" y="206" text-anchor="end" font-size="14" fill="#24384b" font-weight="400">100.83 ms</text>
+<path d="M153 185H971.53v20H991.69v-20H1053" stroke="#212a3c" stroke-width="2.5" fill="none"/>
+<text x="24.00" y="249" text-anchor="start" font-size="17" fill="#24384b" font-weight="600">en-read</text>
+<path d="M153.00 244L1053.00 244" stroke="#b3c5d6" stroke-width="1.5"/>
+<g transform="translate(153.00 244)" fill="#b6401f"><circle r="6"/></g>
+<g transform="translate(173.79 244)" fill="#884295"><path d="M0 -7L6 5H-6Z"/></g>
+<g transform="translate(489.63 244)" fill="#155fa3"><path d="M0 -7L7 0 0 7 -7 0Z"/></g>
+<g transform="translate(541.06 244)" fill="#087264"><rect x="-5.5" y="-5.5" width="11" height="11"/></g>
+<g transform="translate(706.83 244)" fill="#b6401f"><circle r="6"/></g>
+<g transform="translate(727.62 244)" fill="#884295"><path d="M0 -7L6 5H-6Z"/></g>
+<g transform="translate(950.30 244)" fill="#155fa3"><path d="M0 -7L7 0 0 7 -7 0Z"/></g>
+<g transform="translate(1001.73 244)" fill="#087264"><rect x="-5.5" y="-5.5" width="11" height="11"/></g>
+<text x="24.00" y="288" text-anchor="start" font-size="14" fill="#24384b" font-weight="400">EN</text>
+<rect x="510.86" y="256" width="20.17" height="49" fill="#f9d6b7"/>
+<text x="502.86" y="301" text-anchor="end" font-size="14" fill="#24384b" font-weight="400">100.86 ms</text>
+<rect x="971.53" y="256" width="20.17" height="49" fill="#f9d6b7"/>
+<text x="963.53" y="301" text-anchor="end" font-size="14" fill="#24384b" font-weight="400">100.86 ms</text>
+<path d="M153 280H510.86v20H531.04v-20H971.53v20H991.70v-20H1053" stroke="#212a3c" stroke-width="2.5" fill="none"/>
+<text x="24.00" y="378" text-anchor="start" font-size="13" fill="#4c5c6e" font-weight="400">EN edges use 1 V falling and 2 V rising. Pulse height is schematic.</text>
+</svg>

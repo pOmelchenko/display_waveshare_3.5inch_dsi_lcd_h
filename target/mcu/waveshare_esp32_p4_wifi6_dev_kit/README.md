@@ -36,6 +36,14 @@ startup reads, capture a trace, compare sessions and recover the original
 application. The powered receiver resumed its 480×800 settings in LP-11
 without restarting video. The identity of the writer remains open.
 
+## Stage B oscilloscope measurements
+
+[Local I²C, BIST and bridge EN](ICN6211_STAGE_B.md) documents the
+on-board requests for color bars, the effect of diagnostic reads and
+a temporary BIST override. The [measurement tables](stage-b/README.md)
+separate scope events from ESP timestamps. The write trials used
+temporary bench applications. This target keeps the read-only interface.
+
 ## Build without a board
 
 Activate ESP-IDF v5.5.4 or v6.1.1 and run the following in this directory.

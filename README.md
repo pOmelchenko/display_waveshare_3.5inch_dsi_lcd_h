@@ -27,6 +27,7 @@ After booting the 35H profile, see [tap to wake at the GDM login screen](docs/gu
 - [ESP32-P4 display test and DSI profiles](target/mcu/waveshare_esp32_p4_wifi6_dev_kit/README.md) · [#4](https://github.com/pOmelchenko/display_waveshare_3.5inch_dsi_lcd_h/issues/4)
 - [35H sleep, ICN6211 readback and GT911 wake](target/mcu/waveshare_esp32_p4_wifi6_dev_kit/POWER.md) · [#9](https://github.com/pOmelchenko/display_waveshare_3.5inch_dsi_lcd_h/issues/9)
 - [ICN6211 reinitialization on ESP32-P4](target/mcu/waveshare_esp32_p4_wifi6_dev_kit/ICN6211_REINITIALIZATION.md) · [#11](https://github.com/pOmelchenko/display_waveshare_3.5inch_dsi_lcd_h/issues/11)
+- [35H local I²C, BIST and EN measurements](target/mcu/waveshare_esp32_p4_wifi6_dev_kit/ICN6211_STAGE_B.md) · [#9](https://github.com/pOmelchenko/display_waveshare_3.5inch_dsi_lcd_h/issues/9)
 - [BTT Pi 2 console and GT911](docs/guides/sbc/btt_pi_2.md) · [#6](https://github.com/pOmelchenko/display_waveshare_3.5inch_dsi_lcd_h/issues/6)
 
 Check the linked issues for scope, prerequisites and current decisions.

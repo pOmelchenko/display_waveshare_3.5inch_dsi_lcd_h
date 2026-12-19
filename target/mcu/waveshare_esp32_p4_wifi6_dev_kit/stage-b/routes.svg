@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="375" viewBox="0 0 1100 375" font-family="DejaVu Sans, sans-serif">
+<title>Local I²C traffic during DSI experiments</title><desc>Control, direct clear and switch have matching burst orders. Retain ends with an earlier second setup.</desc>
+<rect width="1100" height="375" fill="#f8fafc"/>
+<text x="24.00" y="36" text-anchor="start" font-size="23" fill="#24384b" font-weight="700">Local I²C traffic during DSI experiments</text>
+<text x="24.00" y="64" text-anchor="start" font-size="16" fill="#24384b" font-weight="400">Seconds from the first local I²C START in each capture. Symbols mark the first START of each burst.</text>
+<g transform="translate(34.00 98)" fill="#b6401f"><circle r="6"/></g>
+<text x="50.00" y="103" text-anchor="start" font-size="15" fill="#b6401f" font-weight="600">Bars  ·  2A=49</text>
+<g transform="translate(260.00 98)" fill="#884295"><path d="M0 -7L6 5H-6Z"/></g>
+<text x="276.00" y="103" text-anchor="start" font-size="15" fill="#884295" font-weight="600">Internal  ·  56=93</text>
+<g transform="translate(486.00 98)" fill="#155fa3"><path d="M0 -7L7 0 0 7 -7 0Z"/></g>
+<text x="502.00" y="103" text-anchor="start" font-size="15" fill="#155fa3" font-weight="600">Prepare  ·  2A=01</text>
+<g transform="translate(712.00 98)" fill="#087264"><rect x="-5.5" y="-5.5" width="11" height="11"/></g>
+<text x="728.00" y="103" text-anchor="start" font-size="15" fill="#087264" font-weight="600">Setup  ·  24 writes</text>
+<path d="M153.00 128L153.00 322" stroke="#d4dee8" stroke-width="1"/>
+<text x="153.00" y="344" text-anchor="middle" font-size="14" fill="#24384b" font-weight="400">0 s</text>
+<path d="M243.00 128L243.00 322" stroke="#d4dee8" stroke-width="1"/>
+<text x="243.00" y="344" text-anchor="middle" font-size="14" fill="#24384b" font-weight="400">1 s</text>
+<path d="M333.00 128L333.00 322" stroke="#d4dee8" stroke-width="1"/>
+<text x="333.00" y="344" text-anchor="middle" font-size="14" fill="#24384b" font-weight="400">2 s</text>
+<path d="M423.00 128L423.00 322" stroke="#d4dee8" stroke-width="1"/>
+<text x="423.00" y="344" text-anchor="middle" font-size="14" fill="#24384b" font-weight="400">3 s</text>
+<path d="M513.00 128L513.00 322" stroke="#d4dee8" stroke-width="1"/>
+<text x="513.00" y="344" text-anchor="middle" font-size="14" fill="#24384b" font-weight="400">4 s</text>
+<path d="M603.00 128L603.00 322" stroke="#d4dee8" stroke-width="1"/>
+<text x="603.00" y="344" text-anchor="middle" font-size="14" fill="#24384b" font-weight="400">5 s</text>
+<path d="M693.00 128L693.00 322" stroke="#d4dee8" stroke-width="1"/>
+<text x="693.00" y="344" text-anchor="middle" font-size="14" fill="#24384b" font-weight="400">6 s</text>
+<path d="M783.00 128L783.00 322" stroke="#d4dee8" stroke-width="1"/>
+<text x="783.00" y="344" text-anchor="middle" font-size="14" fill="#24384b" font-weight="400">7 s</text>
+<path d="M873.00 128L873.00 322" stroke="#d4dee8" stroke-width="1"/>
+<text x="873.00" y="344" text-anchor="middle" font-size="14" fill="#24384b" font-weight="400">8 s</text>
+<path d="M963.00 128L963.00 322" stroke="#d4dee8" stroke-width="1"/>
+<text x="963.00" y="344" text-anchor="middle" font-size="14" fill="#24384b" font-weight="400">9 s</text>
+<path d="M1053.00 128L1053.00 322" stroke="#d4dee8" stroke-width="1"/>
+<text x="1053.00" y="344" text-anchor="middle" font-size="14" fill="#24384b" font-weight="400">10 s</text>
+<text x="24.00" y="154" text-anchor="start" font-size="17" fill="#24384b" font-weight="600">control</text>
+<path d="M153.00 149L1053.00 149" stroke="#b3c5d6" stroke-width="1.5"/>
+<path d="M153.00 149L153.00 142" stroke="#768da3" stroke-width="1"/>
+<g transform="translate(153.00 142)" fill="#b6401f"><circle r="6"/></g>
+<path d="M162.35 149L162.35 156" stroke="#768da3" stroke-width="1"/>
+<g transform="translate(162.35 156)" fill="#884295"><path d="M0 -7L6 5H-6Z"/></g>
+<g transform="translate(340.77 149)" fill="#155fa3"><path d="M0 -7L7 0 0 7 -7 0Z"/></g>
+<g transform="translate(363.91 149)" fill="#087264"><rect x="-5.5" y="-5.5" width="11" height="11"/></g>
+<path d="M438.47 149L438.47 142" stroke="#768da3" stroke-width="1"/>
+<g transform="translate(438.47 142)" fill="#b6401f"><circle r="6"/></g>
+<path d="M447.82 149L447.82 156" stroke="#768da3" stroke-width="1"/>
+<g transform="translate(447.82 156)" fill="#884295"><path d="M0 -7L6 5H-6Z"/></g>
+<g transform="translate(926.87 149)" fill="#155fa3"><path d="M0 -7L7 0 0 7 -7 0Z"/></g>
+<g transform="translate(950.01 149)" fill="#087264"><rect x="-5.5" y="-5.5" width="11" height="11"/></g>
+<path d="M1024.58 149L1024.58 142" stroke="#768da3" stroke-width="1"/>
+<g transform="translate(1024.58 142)" fill="#b6401f"><circle r="6"/></g>
+<path d="M1033.93 149L1033.93 156" stroke="#768da3" stroke-width="1"/>
+<g transform="translate(1033.93 156)" fill="#884295"><path d="M0 -7L6 5H-6Z"/></g>
+<text x="24.00" y="204" text-anchor="start" font-size="17" fill="#24384b" font-weight="600">clear</text>
+<path d="M153.00 199L1053.00 199" stroke="#b3c5d6" stroke-width="1.5"/>
+<path d="M153.00 199L153.00 192" stroke="#768da3" stroke-width="1"/>
+<g transform="translate(153.00 192)" fill="#b6401f"><circle r="6"/></g>
+<path d="M162.35 199L162.35 206" stroke="#768da3" stroke-width="1"/>
+<g transform="translate(162.35 206)" fill="#884295"><path d="M0 -7L6 5H-6Z"/></g>
+<g transform="translate(340.78 199)" fill="#155fa3"><path d="M0 -7L7 0 0 7 -7 0Z"/></g>
+<g transform="translate(363.91 199)" fill="#087264"><rect x="-5.5" y="-5.5" width="11" height="11"/></g>
+<path d="M438.46 199L438.46 192" stroke="#768da3" stroke-width="1"/>
+<g transform="translate(438.46 192)" fill="#b6401f"><circle r="6"/></g>
+<path d="M447.81 199L447.81 206" stroke="#768da3" stroke-width="1"/>
+<g transform="translate(447.81 206)" fill="#884295"><path d="M0 -7L6 5H-6Z"/></g>
+<g transform="translate(925.76 199)" fill="#155fa3"><path d="M0 -7L7 0 0 7 -7 0Z"/></g>
+<g transform="translate(948.89 199)" fill="#087264"><rect x="-5.5" y="-5.5" width="11" height="11"/></g>
+<path d="M1023.46 199L1023.46 192" stroke="#768da3" stroke-width="1"/>
+<g transform="translate(1023.46 192)" fill="#b6401f"><circle r="6"/></g>
+<path d="M1032.81 199L1032.81 206" stroke="#768da3" stroke-width="1"/>
+<g transform="translate(1032.81 206)" fill="#884295"><path d="M0 -7L6 5H-6Z"/></g>
+<text x="24.00" y="254" text-anchor="start" font-size="17" fill="#24384b" font-weight="600">switch</text>
+<path d="M153.00 249L1053.00 249" stroke="#b3c5d6" stroke-width="1.5"/>
+<path d="M153.00 249L153.00 242" stroke="#768da3" stroke-width="1"/>
+<g transform="translate(153.00 242)" fill="#b6401f"><circle r="6"/></g>
+<path d="M162.35 249L162.35 256" stroke="#768da3" stroke-width="1"/>
+<g transform="translate(162.35 256)" fill="#884295"><path d="M0 -7L6 5H-6Z"/></g>
+<g transform="translate(340.77 249)" fill="#155fa3"><path d="M0 -7L7 0 0 7 -7 0Z"/></g>
+<g transform="translate(363.91 249)" fill="#087264"><rect x="-5.5" y="-5.5" width="11" height="11"/></g>
+<path d="M438.48 249L438.48 242" stroke="#768da3" stroke-width="1"/>
+<g transform="translate(438.48 242)" fill="#b6401f"><circle r="6"/></g>
+<path d="M447.84 249L447.84 256" stroke="#768da3" stroke-width="1"/>
+<g transform="translate(447.84 256)" fill="#884295"><path d="M0 -7L6 5H-6Z"/></g>
+<g transform="translate(926.87 249)" fill="#155fa3"><path d="M0 -7L7 0 0 7 -7 0Z"/></g>
+<g transform="translate(950.00 249)" fill="#087264"><rect x="-5.5" y="-5.5" width="11" height="11"/></g>
+<path d="M1024.57 249L1024.57 242" stroke="#768da3" stroke-width="1"/>
+<g transform="translate(1024.57 242)" fill="#b6401f"><circle r="6"/></g>
+<path d="M1033.92 249L1033.92 256" stroke="#768da3" stroke-width="1"/>
+<g transform="translate(1033.92 256)" fill="#884295"><path d="M0 -7L6 5H-6Z"/></g>
+<text x="24.00" y="304" text-anchor="start" font-size="17" fill="#24384b" font-weight="600">retain</text>
+<path d="M153.00 299L1053.00 299" stroke="#b3c5d6" stroke-width="1.5"/>
+<path d="M153.00 299L153.00 292" stroke="#768da3" stroke-width="1"/>
+<g transform="translate(153.00 292)" fill="#b6401f"><circle r="6"/></g>
+<path d="M162.35 299L162.35 306" stroke="#768da3" stroke-width="1"/>
+<g transform="translate(162.35 306)" fill="#884295"><path d="M0 -7L6 5H-6Z"/></g>
+<g transform="translate(340.78 299)" fill="#155fa3"><path d="M0 -7L7 0 0 7 -7 0Z"/></g>
+<g transform="translate(363.91 299)" fill="#087264"><rect x="-5.5" y="-5.5" width="11" height="11"/></g>
+<path d="M438.47 299L438.47 292" stroke="#768da3" stroke-width="1"/>
+<g transform="translate(438.47 292)" fill="#b6401f"><circle r="6"/></g>
+<path d="M447.82 299L447.82 306" stroke="#768da3" stroke-width="1"/>
+<g transform="translate(447.82 306)" fill="#884295"><path d="M0 -7L6 5H-6Z"/></g>
+<g transform="translate(792.56 299)" fill="#155fa3"><path d="M0 -7L7 0 0 7 -7 0Z"/></g>
+<g transform="translate(815.70 299)" fill="#087264"><rect x="-5.5" y="-5.5" width="11" height="11"/></g>
+<text x="24.00" y="368" text-anchor="start" font-size="13" fill="#4c5c6e" font-weight="400">Common first 10 seconds only. No timing alignment with the ESP32-P4 clock is implied.</text>
+</svg>
