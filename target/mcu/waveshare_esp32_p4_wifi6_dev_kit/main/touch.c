@@ -1,5 +1,5 @@
 #include <string.h>
-#include "driver/i2c_master.h"
+#include "touch_bus.h"
 #include "esp_log.h"
 #include "touch.h"
 
@@ -12,7 +12,7 @@ static esp_err_t read_block(uint16_t reg, uint8_t *buf, size_t count)
     return i2c_master_transmit_receive(gt, address, sizeof(address), buf, count, 25);
 }
 
-bool touch_init(void)
+i2c_master_bus_handle_t touch_bus_open(void)
 {
     // Rev1.2 J3 shares I2C with the codec. No touch INT or RESET pins.
     const i2c_master_bus_config_t pins = {
@@ -20,7 +20,12 @@ bool touch_init(void)
         .clk_source = I2C_CLK_SRC_DEFAULT, .glitch_ignore_cnt = 7,
     };
     i2c_master_bus_handle_t bus;
-    if (i2c_new_master_bus(&pins, &bus) != ESP_OK) {
+    return i2c_new_master_bus(&pins, &bus) == ESP_OK ? bus : NULL;
+}
+
+bool touch_init(i2c_master_bus_handle_t bus)
+{
+    if (!bus) {
         return false;
     }
     const uint8_t addresses[] = {0x5d, 0x14};

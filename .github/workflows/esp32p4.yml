@@ -31,11 +31,30 @@ jobs:
           IDF_COMPONENT_MANAGER: '0'
         run: |
           source "$IDF_PATH/export.sh"
+          check_example() {
+            grep -Fq "/examples/$1.c" build/compile_commands.json
+            if grep -Fq '/research/' build/compile_commands.json; then
+              echo "Research sources included in $1" >&2
+              exit 1
+            fi
+          }
           idf.py build
+          check_example static_cross
           grep -aFq video_lp build/ws35h_p4.bin
           for profile in baseline horizontal_lp burst no_eotp candidate; do
             idf.py -DWS35H_PROFILE="$profile" build
+            check_example static_cross
             grep -aFq "$profile" build/ws35h_p4.bin
           done
           idf.py -DWS35H_PROFILE=video_lp -DWS35H_INTERACTIVE=ON build
+          check_example motion_touch
           grep -aFq 'motion and touch' build/ws35h_p4.bin
+          if [[ "${{ matrix.idf }}" == v6.1.1 ]]; then
+            idf.py -B build-power -DWS35H_EXPERIMENT=ON build
+            grep -Fq '/research/startup.c' build-power/compile_commands.json
+            if grep -Fq '/waveshare_esp32_p4_wifi6_dev_kit/examples/' build-power/compile_commands.json; then
+              echo "Example entry point included in research build" >&2
+              exit 1
+            fi
+            grep -aFq '35H experiment ready' build-power/ws35h_p4.bin
+          fi

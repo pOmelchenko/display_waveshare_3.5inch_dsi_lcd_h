@@ -1,16 +1,11 @@
 #include <math.h>
 #include <stdint.h>
 #include <string.h>
-#include "esp_log.h"
-#include "esp_timer.h"
-#include "freertos/FreeRTOS.h"
-#include "freertos/task.h"
 #include "motion.h"
 #include "profile.h"
-#include "touch.h"
 
-enum { STEPS = 60, WHITE = 0xffffff, MINT = 0x41f5bb, SLATE = 0x254058, GOLD = 0xffc15a };
-static int ring_x[STEPS], ring_y[STEPS];
+enum { WHITE = 0xffffff, MINT = 0x41f5bb, SLATE = 0x254058, GOLD = 0xffc15a };
+static int ring_x[MOTION_STEPS], ring_y[MOTION_STEPS];
 
 static void rect(uint8_t *fb, int x, int y, int w, int h, unsigned color)
 {
@@ -58,15 +53,15 @@ static void digits(uint8_t *fb, int x, int y, unsigned value, int n, int scale, 
     }
 }
 
-static void paint(uint8_t *fb, unsigned phase, unsigned fps, const touch_state_t *touch,
+void motion_paint(uint8_t *fb, unsigned phase, unsigned fps, const touch_state_t *touch,
                   const touch_state_t *old, bool online)
 {
     for (unsigned i = 0; i < old->count; i++) {
         const contact_t *c = &old->contacts[i];
         rect(fb, (int)c->x - 37, (int)c->y - 37, 75, 75, 0);
     }
-    for (int i = 0; i < STEPS; i++) {
-        unsigned age = (phase + STEPS - i) % STEPS;
+    for (int i = 0; i < MOTION_STEPS; i++) {
+        unsigned age = (phase + MOTION_STEPS - i) % MOTION_STEPS;
         int radius = age == 0 ? 9 : age < 9 ? 9 - age / 2 : i % 5 == 0 ? 5 : 3;
         disc(fb, ring_x[i], ring_y[i], 9, 0);
         disc(fb, ring_x[i], ring_y[i], radius, age == 0 ? WHITE : age < 9 ? MINT : SLATE);
@@ -100,56 +95,12 @@ static void paint(uint8_t *fb, unsigned phase, unsigned fps, const touch_state_t
 
 void motion_prepare(void **frames)
 {
-    for (int i = 0; i < STEPS; i++) {
-        float a = i * 6.283185307f / STEPS;
+    for (int i = 0; i < MOTION_STEPS; i++) {
+        float a = i * 6.283185307f / MOTION_STEPS;
         ring_x[i] = 240 + lroundf(180 * sinf(a));
         ring_y[i] = 335 - lroundf(180 * cosf(a));
     }
     for (unsigned i = 0; i < MOTION_BUFFERS; i++) {
         memset(frames[i], 0, WIDTH * HEIGHT * 3);
-    }
-}
-
-void motion_run(esp_lcd_panel_handle_t panel, void **frames,
-                atomic_uint *refreshes, atomic_uint *vsyncs)
-{
-    bool online = touch_init();
-    if (!online) {
-        ESP_LOGW("motion", "GT911 unavailable, continuing animation");
-    }
-    touch_state_t touch = {0}, previous[MOTION_BUFFERS] = {0};
-    unsigned shown = 0, fps = 0, back = 1;
-    ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
-    unsigned start = atomic_load(refreshes);
-    unsigned vstart = vsyncs ? atomic_load(vsyncs) : 0;
-    int64_t since = esp_timer_get_time();
-    for (;;) {
-        // DMA has selected the next buffer. Rotate through three buffers so
-        // the CPU can draw without changing the frame currently being read.
-        unsigned now = atomic_load(refreshes);
-        unsigned elapsed = now - start;
-        if (elapsed >= 300) {
-            int64_t stamp = esp_timer_get_time();
-            unsigned vnow = vsyncs ? atomic_load(vsyncs) : 0;
-            unsigned us = (unsigned)(stamp - since);
-            fps = (unsigned)((shown * 1000000ULL + us / 2) / us);
-            ESP_LOGI("motion", "us=%u dma=%u vsync=%u submitted=%u down/up=%u/%u contacts=%u peak=%u "
-                     "corners=%x edges=%u io=%u invalid=%u",
-                     us, elapsed, vnow - vstart, shown, touch.presses, touch.releases,
-                     touch.count, touch.peak, touch.corners, touch.edges, touch.io_errors, touch.invalid);
-            start = now;
-            since = stamp;
-            vstart = vnow;
-            shown = 0;
-        }
-        if (online) {
-            touch_poll(&touch);
-        }
-        paint(frames[back], now % STEPS, fps, &touch, &previous[back], online);
-        previous[back] = touch;
-        ESP_ERROR_CHECK(esp_lcd_panel_draw_bitmap(panel, 0, 0, WIDTH, HEIGHT, frames[back]));
-        back = (back + 1) % MOTION_BUFFERS;
-        shown++;
-        ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
     }
 }

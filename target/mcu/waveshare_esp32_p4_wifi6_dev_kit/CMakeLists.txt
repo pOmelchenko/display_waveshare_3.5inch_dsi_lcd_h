@@ -3,3 +3,7 @@ set(IDF_TARGET esp32p4)
 include($ENV{IDF_PATH}/tools/cmake/project.cmake)
 idf_build_set_property(MINIMAL_BUILD ON)
 project(ws35h_p4)
+
+if(WS35H_EXPERIMENT)
+    include(research/experiment.cmake)
+endif()
