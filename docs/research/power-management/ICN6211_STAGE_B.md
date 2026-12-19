@@ -15,7 +15,8 @@ pin during reconfiguration. The initial request for bars occurred with
 EN high. Measuring VDD1 alongside EN is the next test.
 
 [Stage A](ICN6211_REINITIALIZATION.md) established what the bridge reported
-over DSI. [Power and ULPS](POWER.md) covers the earlier host tests. This
+over DSI. [Power and ULPS](POWER.md) covers the earlier host tests.
+The [research overview](README.md) links the host implementations. This
 record adds observations from the module side and separates later bench
 writes from the read-only experiment in this branch.
 Related work includes [#4](https://github.com/pOmelchenko/display_waveshare_3.5inch_dsi_lcd_h/issues/4),

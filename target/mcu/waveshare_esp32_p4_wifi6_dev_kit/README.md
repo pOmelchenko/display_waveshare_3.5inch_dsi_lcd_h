@@ -32,7 +32,7 @@ See [how to check the examples](examples/README.md) and
 | [main/](main/) | Shared DSI setup, profile selection, drawing and GT911 support |
 | [research/](research/README.md) | Optional v6.1.1 test firmware, UART console, driver adaptations and capture tools for ICN6211, ULPS and touch wake |
 
-The [power investigation](POWER.md) is ongoing. The examples keep video
+The [power investigation](../../../docs/research/power-management/README.md) is ongoing. The examples keep video
 running and do not load the research console or issue bridge reads.
 
 ## DSI profiles

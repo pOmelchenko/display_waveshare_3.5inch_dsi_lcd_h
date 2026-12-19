@@ -21,13 +21,27 @@ After booting the 35H profile, see [tap to wake at the GDM login screen](docs/gu
 
 [Original board work](https://github.com/pOmelchenko/radxa_dragon_q6a/pull/2)
 
+## ESP32-P4 examples
+
+The [ESP32-P4 project](target/mcu/waveshare_esp32_p4_wifi6_dev_kit/README.md)
+builds a [static cross and an animated GT911 demo](target/mcu/waveshare_esp32_p4_wifi6_dev_kit/examples/README.md)
+on ESP-IDF v5.5.4 and v6.1.1.
+
+## Display power research
+
+The [35H power investigation](docs/research/power-management/README.md)
+tracks color bars after video stops, bridge configuration and touch wake
+across hosts. The [ESP32-P4 bench firmware](target/mcu/waveshare_esp32_p4_wifi6_dev_kit/research/README.md)
+is a separate v6.1.1 build. A repeatable LCD standby sequence with
+touch active remains open.
+
 ## Qualification issues
 
 - Flicker and cold-start stability · [#2](https://github.com/pOmelchenko/display_waveshare_3.5inch_dsi_lcd_h/issues/2)
 - [ESP32-P4 display test and DSI profiles](target/mcu/waveshare_esp32_p4_wifi6_dev_kit/README.md) · [#4](https://github.com/pOmelchenko/display_waveshare_3.5inch_dsi_lcd_h/issues/4)
-- [35H sleep, ICN6211 readback and GT911 wake](target/mcu/waveshare_esp32_p4_wifi6_dev_kit/POWER.md) · [#9](https://github.com/pOmelchenko/display_waveshare_3.5inch_dsi_lcd_h/issues/9)
-- [ICN6211 reinitialization on ESP32-P4](target/mcu/waveshare_esp32_p4_wifi6_dev_kit/ICN6211_REINITIALIZATION.md) · [#11](https://github.com/pOmelchenko/display_waveshare_3.5inch_dsi_lcd_h/issues/11)
-- [35H local I²C, BIST and EN measurements](target/mcu/waveshare_esp32_p4_wifi6_dev_kit/ICN6211_STAGE_B.md) · [#9](https://github.com/pOmelchenko/display_waveshare_3.5inch_dsi_lcd_h/issues/9)
+- [35H sleep, ICN6211 readback and GT911 wake](docs/research/power-management/POWER.md) · [#9](https://github.com/pOmelchenko/display_waveshare_3.5inch_dsi_lcd_h/issues/9)
+- [ICN6211 reinitialization on ESP32-P4](docs/research/power-management/ICN6211_REINITIALIZATION.md) · [#11](https://github.com/pOmelchenko/display_waveshare_3.5inch_dsi_lcd_h/issues/11)
+- [35H local I²C, BIST and EN measurements](docs/research/power-management/ICN6211_STAGE_B.md) · [#9](https://github.com/pOmelchenko/display_waveshare_3.5inch_dsi_lcd_h/issues/9)
 - [BTT Pi 2 console and GT911](docs/guides/sbc/btt_pi_2.md) · [#6](https://github.com/pOmelchenko/display_waveshare_3.5inch_dsi_lcd_h/issues/6)
 
 Check the linked issues for scope, prerequisites and current decisions.

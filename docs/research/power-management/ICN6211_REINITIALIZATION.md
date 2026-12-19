@@ -15,6 +15,8 @@ In a separate passive run the operator saw bars before the first read.
 These observations do not establish the reset defaults, the writer or
 LCD standby.
 
+See the [research overview](README.md) for the later module-side measurements.
+
 ## Evidence and scope
 
 - **Manufacturer.** [Chipone's Chinese product overview](https://www.chiponeic.com/Converter/212)
@@ -43,7 +45,7 @@ LCD standby.
 
 ## Read contract
 
-The [previous transport](research/icn6211.c) uses VC0 LP maximum-return-size
+The [previous transport](../../../target/mcu/waveshare_esp32_p4_wifi6_dev_kit/research/icn6211.c) uses VC0 LP maximum-return-size
 one and Generic Read with two parameters (offset, 1). The command FIFO and
 reply share a 12 ms attempt deadline. Scheduling can extend observed time.
 The host enables BTA for the request and disables it afterwards. Startup
@@ -52,7 +54,7 @@ writes, DCS, MCU programming, new GT911 settings, eFuse changes or SBC
 changes. The 2C/2D/45 probes are address only. The lack of ACK on J3
 cannot exclude private wiring.
 
-[trace.c](research/trace.c) lists 100 unique offsets. Each is named in Linux
+[trace.c](../../../target/mcu/waveshare_esp32_p4_wifi6_dev_kit/research/trace.c) lists 100 unique offsets. Each is named in Linux
 and inside its DSI read table. No blind scan, debug ports or unassigned
 holes. Software read permission is weaker evidence than a complete
 silicon side-effect specification. Treat every read, including the
@@ -81,10 +83,11 @@ and transfer flags. They are separate from 80–81 on the ICN6211.
 
 ## Reproduce
 
-Use the [J3 setup](README.md) and [full backup, partition and recovery procedure](POWER.md#build-and-recovery)
+Use the [J3 setup](../../../target/mcu/waveshare_esp32_p4_wifi6_dev_kit/README.md) and [full backup, partition and recovery procedure](POWER.md#build-and-recovery)
 including security and identity checks. Leave the FPC attached and never
 change it with power present. Use ESP-IDF v6.1.1 and Python with pyserial.
-Run from this directory. Keep all sessions outside Git.
+Run from the [ESP32-P4 project](../../../target/mcu/waveshare_esp32_p4_wifi6_dev_kit/README.md).
+Keep all sessions outside Git.
 
 ```sh
 idf.py -B build-a -DWS35H_EXPERIMENT=ON -DWS35H_BOOT_WINDOW_MS=500 build
@@ -150,7 +153,7 @@ trials turn off auto-sleep, cycles, touch wake and automatic snapshots.
 Only LP-11 and stopped HS permit reads. Black video, ULPS and PHY shutdown
 are passive controls. A post-reset sample cannot describe ULPS.
 
-[diag.c](research/diag.c) reserves 180000 rows (5,040,000 bytes) in PSRAM
+[diag.c](../../../target/mcu/waveshare_esp32_p4_wifi6_dev_kit/research/diag.c) reserves 180000 rows (5,040,000 bytes) in PSRAM
 before PHY initialization. No UART output or heap allocation in the
 measurement loop. Touch polling and scheduler yields leave gaps. An attempted
 group must fit, otherwise acquisition stops with overflow. A deadline or
@@ -169,9 +172,9 @@ PHY status and latest GT911 count (FF unavailable). Ignore the payload
 slot unless valid. The runner stores null for failed bytes and rejects
 truncated exports. Logging is deferred. Export can take minutes at 115200.
 
-[measure.py](research/tools/measure.py) keeps UART and JSONL private. Each read
+[measure.py](../../../target/mcu/waveshare_esp32_p4_wifi6_dev_kit/research/tools/measure.py) keeps UART and JSONL private. Each read
 has a session, experiment, trace, firmware identity and timing.
-[analyze.py](research/tools/analyze.py) writes metadata, raw, sample and transition
+[analyze.py](../../../target/mcu/waveshare_esp32_p4_wifi6_dev_kit/research/tools/analyze.py) writes metadata, raw, sample and transition
 CSV, an SVG per trace and a Markdown comparison. It never borrows bytes
 from another group. CONFIG_480X800 and CONFIG_1024X600 require the matching
 lane count. CONFIG_INCOMPLETE describes 09=00. BIST_DISABLED and

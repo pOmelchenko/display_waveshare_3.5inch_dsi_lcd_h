@@ -4,7 +4,8 @@ import sys
 import tempfile
 import unittest
 
-MCU = Path(__file__).resolve().parents[1] / "target/mcu/waveshare_esp32_p4_wifi6_dev_kit"
+ROOT = Path(__file__).resolve().parents[1]
+MCU = ROOT / "target/mcu/waveshare_esp32_p4_wifi6_dev_kit"
 sys.path.insert(0, str(MCU / "research/tools"))
 import analyze
 import measure
@@ -12,7 +13,7 @@ import measure
 
 def dump(transient):
     # Parse the historical bench bytes directly, including the high nibbles.
-    text = (MCU / "POWER.md").read_text()
+    text = (ROOT / "docs/research/power-management/POWER.md").read_text()
     start = ("08  00 00 00 00" if transient else "39685271 before-ulps")
     block = text[text.index(start):].split("### Exit")[0].split("8a  00")[0]
     values = {0: 0xc1, 1: 0x62, 2: 0x11, 3: 0xff}

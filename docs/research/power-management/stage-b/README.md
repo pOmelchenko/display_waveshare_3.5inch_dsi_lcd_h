@@ -56,8 +56,8 @@ Label widths convey neither burst duration nor register state between
 writes. The EN signal follows measured crossings. Use the CSV tables for
 intervals shorter than the plotting resolution.
 
-To rebuild, run these commands from the ESP32-P4 target directory with
-Python 3, Node.js and npm. The first use may download the
+To rebuild, run these commands from `docs/research/power-management/`
+with Python 3, Node.js and npm. The first use may download the
 [WaveDrom CLI](https://github.com/wavedrom/wavedrom#cli).
 The renderer uses the report as input and requires no scope or raw BIN.
 

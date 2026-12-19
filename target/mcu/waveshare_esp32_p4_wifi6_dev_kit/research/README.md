@@ -1,7 +1,8 @@
 # ESP32-P4 bench firmware for the 35H
 
 Use this application to stop video, compare PHY states and collect
-ICN6211 register traces. For continuous video and touch, build the
+ICN6211 register traces. The [research overview](../../../../docs/research/power-management/README.md)
+summarizes the cross-platform findings. For continuous video and touch, build the
 [standalone examples](../examples/README.md).
 
 ## Build
@@ -17,7 +18,7 @@ idf.py -B build-a -DWS35H_EXPERIMENT=ON -DWS35H_PROFILE=video_lp -DWS35H_BOOT_WI
 cache has `WS35H_INTERACTIVE=ON`. Only this build includes the
 [bench sources](firmware.cmake) and [driver adaptations](experiment.cmake).
 The latter check both SDK source hashes and edit copies in the build tree.
-See [backup and recovery](../POWER.md#build-and-recovery) before flashing.
+See [backup and recovery](../../../../docs/research/power-management/POWER.md#build-and-recovery) before flashing.
 
 ## Compare passive and sampled pauses
 
@@ -43,11 +44,11 @@ Save the export before starting another capture. Use `diag stop` to
 interrupt acquisition. The bench firmware excludes reads in ULPS and
 with the PHY off.
 
-- [Power and touch wake](../POWER.md#operating-the-experiment) covers
+- [Power and touch wake](../../../../docs/research/power-management/POWER.md#operating-the-experiment) covers
   `sleep`, `wake`, `autosleep` and `cycle`. Its startup behavior describes
   the earlier test image.
-- [Stage A](../ICN6211_REINITIALIZATION.md#reproduce) covers current boot
+- [Stage A](../../../../docs/research/power-management/ICN6211_REINITIALIZATION.md#reproduce) covers current boot
   options, the UART protocol, [capture](tools/measure.py) and
   [analysis](tools/analyze.py). Keep raw sessions outside Git.
-- [Stage B](../ICN6211_STAGE_B.md) compares local I²C and EN with host
+- [Stage B](../../../../docs/research/power-management/ICN6211_STAGE_B.md) compares local I²C and EN with host
   activity. Its temporary BIST write trials used separate bench images.

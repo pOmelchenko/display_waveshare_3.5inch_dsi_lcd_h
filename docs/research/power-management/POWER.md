@@ -1,16 +1,20 @@
 # 35H sleep and touch wake on ESP32-P4
 
 [Investigation #9](https://github.com/pOmelchenko/display_waveshare_3.5inch_dsi_lcd_h/issues/9)
-uses the [J3 fixture and video_lp timing](README.md) from
+uses the [J3 fixture and video_lp timing](../../../target/mcu/waveshare_esp32_p4_wifi6_dev_kit/README.md) from
 [#4](https://github.com/pOmelchenko/display_waveshare_3.5inch_dsi_lcd_h/issues/4).
 The question is whether the **powered 35H** can go dark without losing
 GT911. A transmitter state alone cannot establish that the panel is asleep.
+
+This record describes the original [d23b82d firmware](https://github.com/pOmelchenko/display_waveshare_3.5inch_dsi_lcd_h/tree/d23b82dfdf70924c05ea11b7cb1dcd383d52cfc0/target/mcu/waveshare_esp32_p4_wifi6_dev_kit).
+For current passive startup and timed reads, follow [stage A](ICN6211_REINITIALIZATION.md#reproduce).
+See the [research overview](README.md) for subsequent measurements.
 
 ## Build and recovery
 
 Select ESP-IDF **v6.1.1**, Rev1.2 kit, P4 v3.1, 16 MiB DIO, PSRAM, J3 and
 the 15-pin cable. Attach the 35H with power removed. Use the UART connector
-at 115200 baud. Run in this directory.
+at 115200 baud. Run the build from the [ESP32-P4 project](../../../target/mcu/waveshare_esp32_p4_wifi6_dev_kit/README.md).
 
 ```sh
 idf.py -B build-power -DWS35H_EXPERIMENT=ON -DWS35H_PROFILE=video_lp -DWS35H_DELAY_MS=0 build
@@ -109,7 +113,7 @@ module supply current separately if an inline meter is available.
   for this boundary, selects command mode and checks D0 Stop with HS
   clock requested. Gate values 0–3 mean running, last transfer requested,
   draining and stopped. The normal IDF driver rearms before the application
-  callback. [experiment.cmake](research/experiment.cmake) checks both SDK file hashes,
+  callback. [experiment.cmake](../../../target/mcu/waveshare_esp32_p4_wifi6_dev_kit/research/experiment.cmake) checks both SDK file hashes,
   adapts only build-tree copies, counts underruns and bounds the SDK's two
   startup waits together at 200 ms. Re-audit on any SDK change.
 - `phy.c` clears the HS request, checks both Stop bits, PLL lock, TX direction
@@ -146,7 +150,7 @@ module supply current separately if an inline meter is available.
 describes the generator, generic read, address strap and enable time.
 [Linux chipone-icn6211.c](https://github.com/torvalds/linux/blob/master/drivers/gpu/drm/bridge/chipone-icn6211.c)
 provides the names, readable ranges and polarity masks. The
-[Q6A probe](../../sbc/radxa_dragon_q6a/bridge-probe/ws35h_icn6211.c)
+[Q6A probe](../../../target/sbc/radxa_dragon_q6a/bridge-probe/ws35h_icn6211.c)
 uses the same single-byte convention. The
 [Configurator](https://github.com/tdjastrzebski/ICN6211-Configurator/blob/master/Form1.cs)
 labels mode 4 as color bars and checks 0x14 as well. This is a secondary
@@ -310,7 +314,7 @@ started. Bootloader, partition table and eFuses were left intact.
    without host writes are consistent with a module-side initialization
    sequence. They do not identify the writer or prove an automatic fallback.
 3. **Read access.** Yes on this P4 in LP command mode, intermittently.
-   The [legacy Q6A probe](../../../docs/guides/sbc/radxa_dragon_q6a.md#earlier-modes-and-bridge-diagnostics)
+   The [legacy Q6A probe](../../guides/sbc/radxa_dragon_q6a.md#earlier-modes-and-bridge-diagnostics)
    did not establish the ID.
 4. **Receiver ULPS.** The specification describes support. No receiver
    observation during ULPS was made. 8A read 00 on both sides. A post-reset
@@ -327,8 +331,8 @@ started. Bootloader, partition table and eFuses were left intact.
    MCU control contracts before attempting a sleep sequence. The 15-pin
    connector has no separate GT911 INT/RESET. Touch sleep was not tested.
 8. **Q6A.** Keep GPIO80 and Goodix polling active on the
-   [shared J10 rail](../../../docs/guides/sbc/radxa_dragon_q6a.md#connection).
-   The [HLP driver](../../sbc/radxa_dragon_q6a/panel-ws35h-hlp.c) owns panel
+   [shared J10 rail](../../guides/sbc/radxa_dragon_q6a.md#connection).
+   The [HLP driver](../../../target/sbc/radxa_dragon_q6a/panel-ws35h-hlp.c) owns panel
    policy. Instrument the actual MSM DSI host and 7 nm PHY path on the
    installed kernel. Serialize BTA with modesets and runtime PM, while
    clocks are live before video or after frame drain. Compare stopped HS,
