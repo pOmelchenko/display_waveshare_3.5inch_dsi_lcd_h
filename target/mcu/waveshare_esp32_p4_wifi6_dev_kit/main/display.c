@@ -19,24 +19,19 @@
 #include "hal/mipi_dsi_host_ll.h"
 
 #include "profile.h"
-#include "motion.h"
-#if WS35H_EXPERIMENT
-#include "experiment.h"
-#include "diag.h"
-#endif
+#include "display.h"
 
 static const char *const TAG = "ws35h";
-static atomic_uint refresh_count;
-#if WS35H_INTERACTIVE && ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(6, 1, 0)
-static atomic_uint vsync_count;
 
+#if WS35H_INTERACTIVE && ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(6, 1, 0)
 static bool count_vsync(esp_lcd_panel_handle_t panel,
                         esp_lcd_dpi_panel_event_data_t *event, void *ctx)
 {
-#if WS35H_EXPERIMENT
-    experiment_vsync();
-#endif
-    atomic_fetch_add_explicit(&vsync_count, 1, memory_order_relaxed);
+    display_t *display = ctx;
+    if (display->on_vsync) {
+        display->on_vsync();
+    }
+    atomic_fetch_add_explicit(&display->vsyncs, 1, memory_order_relaxed);
     return false;
 }
 #endif
@@ -44,10 +39,11 @@ static bool count_vsync(esp_lcd_panel_handle_t panel,
 static bool count_refresh(esp_lcd_panel_handle_t panel,
                           esp_lcd_dpi_panel_event_data_t *event, void *ctx)
 {
-    atomic_fetch_add_explicit(&refresh_count, 1, memory_order_relaxed);
+    display_t *display = ctx;
+    atomic_fetch_add_explicit(&display->refreshes, 1, memory_order_relaxed);
     BaseType_t wake = pdFALSE;
-    if (ctx) {
-        vTaskNotifyGiveFromISR((TaskHandle_t)ctx, &wake);
+    if (display->task) {
+        vTaskNotifyGiveFromISR(display->task, &wake);
     }
     return wake == pdTRUE;
 }
@@ -65,11 +61,8 @@ void draw_cross(uint8_t *frame)
     }
 }
 
-void app_main(void)
+void display_create_bus(display_t *display, bool force_hs)
 {
-#if WS35H_EXPERIMENT
-    diag_prepare();
-#endif
     ESP_LOGI(TAG, "35H display test. Enabling internal D-PHY power.");
     esp_ldo_channel_handle_t phy_power;
     const esp_ldo_channel_config_t ldo = { .chan_id = 3, .voltage_mv = 2500 };
@@ -98,25 +91,19 @@ void app_main(void)
         // A 1 kbit/s margin ensures it includes the exact 24:1 ratio.
         .lane_bit_rate_mbps = pixel_mhz * 24.0f + 0.001f,
 #if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(6, 1, 0)
-#if WS35H_EXPERIMENT
-        .flags.clock_lane_force_hs = lab.mode != LP11,
-#else
-        .flags.clock_lane_force_hs = 1,
-#endif
+        .flags.clock_lane_force_hs = force_hs,
 #endif
     };
-    esp_lcd_dsi_bus_handle_t bus;
-    ESP_ERROR_CHECK(esp_lcd_new_dsi_bus(&bus_config, &bus));
+    display->pixel_mhz = pixel_mhz;
+    ESP_ERROR_CHECK(esp_lcd_new_dsi_bus(&bus_config, &display->bus));
+}
 
-#if WS35H_EXPERIMENT
-    mipi_dsi_host_ll_enable_bta(MIPI_DSI_LL_GET_HOST(0), false);
-    mipi_dsi_host_ll_enable_tx_eotp(MIPI_DSI_LL_GET_HOST(0), false, false);
-    diag_after_phy();
-#endif
+void display_prepare(display_t *display)
+{
     const esp_lcd_dpi_panel_config_t dpi = {
         .virtual_channel = 0,
         .dpi_clk_src = MIPI_DSI_DPI_CLK_SRC_APLL,
-        .dpi_clock_freq_mhz = pixel_mhz,
+        .dpi_clock_freq_mhz = display->pixel_mhz,
         .in_color_format = LCD_COLOR_FMT_RGB888,
         .out_color_format = LCD_COLOR_FMT_RGB888,
         .num_fbs = WS35H_INTERACTIVE ? MOTION_BUFFERS : 1,
@@ -134,8 +121,8 @@ void app_main(void)
         // Start with vertical and command LP disabled in every comparison.
         .flags.disable_lp = 1,
     };
-    esp_lcd_panel_handle_t panel;
-    ESP_ERROR_CHECK(esp_lcd_new_panel_dpi(bus, &dpi, &panel));
+    ESP_ERROR_CHECK(esp_lcd_new_panel_dpi(display->bus, &dpi, &display->panel));
+    esp_lcd_panel_handle_t panel = display->panel;
 
     // Override the driver defaults after DPI setup, before video starts.
     dsi_host_dev_t *host = MIPI_DSI_LL_GET_HOST(0);
@@ -150,15 +137,15 @@ void app_main(void)
                                                    VERTICAL_LP, VERTICAL_LP);
     mipi_dsi_host_ll_enable_tx_eotp(host, TX_EOTP, false);
 
-    void *frames[MOTION_BUFFERS];
-    if (WS35H_INTERACTIVE) {
-        ESP_ERROR_CHECK(esp_lcd_dpi_panel_get_frame_buffer(panel, MOTION_BUFFERS,
-                                                         &frames[0], &frames[1], &frames[2]));
-        motion_prepare(frames);
-    } else {
-        ESP_ERROR_CHECK(esp_lcd_dpi_panel_get_frame_buffer(panel, 1, &frames[0]));
-        draw_cross(frames[0]);
-    }
+    void **frames = display->frames;
+#if WS35H_INTERACTIVE
+    ESP_ERROR_CHECK(esp_lcd_dpi_panel_get_frame_buffer(panel, MOTION_BUFFERS,
+                                                      &frames[0], &frames[1], &frames[2]));
+    motion_prepare(frames);
+#else
+    ESP_ERROR_CHECK(esp_lcd_dpi_panel_get_frame_buffer(panel, 1, &frames[0]));
+    draw_cross(frames[0]);
+#endif
     ESP_ERROR_CHECK(esp_cache_msync(frames[0], WIDTH * HEIGHT * 3, ESP_CACHE_MSYNC_FLAG_DIR_C2M));
     const esp_lcd_dpi_panel_event_callbacks_t events = {
 #if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(6, 1, 0)
@@ -170,21 +157,25 @@ void app_main(void)
         .on_refresh_done = count_refresh,
 #endif
     };
-    void *task = WS35H_INTERACTIVE ? xTaskGetCurrentTaskHandle() : NULL;
-    ESP_ERROR_CHECK(esp_lcd_dpi_panel_register_event_callbacks(panel, &events, task));
-#if WS35H_EXPERIMENT
-    ESP_ERROR_CHECK(phy_stop(lab.mode != LP11) ? ESP_OK : ESP_ERR_TIMEOUT);
-    if (lab.mode == BASELINE) {
-        pulse();
-        ESP_ERROR_CHECK(esp_lcd_panel_init(panel));
-    }
-#else
-    ESP_ERROR_CHECK(esp_lcd_panel_init(panel));
-#endif
+    display->task = WS35H_INTERACTIVE ? xTaskGetCurrentTaskHandle() : NULL;
+    ESP_ERROR_CHECK(esp_lcd_dpi_panel_register_event_callbacks(panel, &events, display));
+}
+
+void display_start(display_t *display)
+{
+    display_create_bus(display, true);
+    display_prepare(display);
+    ESP_ERROR_CHECK(esp_lcd_panel_init(display->panel));
 #if ESP_IDF_VERSION < ESP_IDF_VERSION_VAL(6, 1, 0)
     // 5.5.4 switches to automatic clock control in esp_lcd_panel_init().
-    mipi_dsi_host_ll_set_clock_lane_state(host, MIPI_DSI_LL_CLOCK_LANE_STATE_HS);
+    mipi_dsi_host_ll_set_clock_lane_state(MIPI_DSI_LL_GET_HOST(0), MIPI_DSI_LL_CLOCK_LANE_STATE_HS);
 #endif
+    display_log_config();
+}
+
+void display_log_config(void)
+{
+    dsi_host_dev_t *host = MIPI_DSI_LL_GET_HOST(0);
     ESP_LOGI(TAG, "DSI readback: mode=%u LP HFP/HBP=%u/%u TX EoTp=%u ACK=%u auto_clk=%u",
              (unsigned)host->vid_mode_cfg.vid_mode_type,
              (unsigned)host->vid_mode_cfg.lp_hfp_en, (unsigned)host->vid_mode_cfg.lp_hbp_en,
@@ -193,23 +184,4 @@ void app_main(void)
     ESP_LOGI(TAG, "LP VSA/VBP/VFP/VACT=%u/%u/%u/%u",
              (unsigned)host->vid_mode_cfg.lp_vsa_en, (unsigned)host->vid_mode_cfg.lp_vbp_en,
              (unsigned)host->vid_mode_cfg.lp_vfp_en, (unsigned)host->vid_mode_cfg.lp_vact_en);
-#if WS35H_EXPERIMENT
-    experiment_run(panel, frames, &refresh_count, &vsync_count);
-#elif WS35H_INTERACTIVE
-    ESP_LOGI(TAG, "480x800 RGB888, motion and touch. Video started.");
-#if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(6, 1, 0)
-    motion_run(panel, frames, &refresh_count, &vsync_count);
-#else
-    motion_run(panel, frames, &refresh_count, NULL);
-#endif
-#else
-    ESP_LOGI(TAG, "480x800 RGB888, steady white cross on green. Video started.");
-    unsigned last = 0;
-    for (;;) {
-        vTaskDelay(pdMS_TO_TICKS(5000));
-        unsigned now = atomic_load_explicit(&refresh_count, memory_order_relaxed);
-        ESP_LOGI(TAG, "Host refreshes in 5 s: %u", now - last);
-        last = now;
-    }
-#endif
 }

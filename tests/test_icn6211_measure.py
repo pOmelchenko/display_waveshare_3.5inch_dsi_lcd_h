@@ -5,7 +5,7 @@ import tempfile
 import unittest
 
 MCU = Path(__file__).resolve().parents[1] / "target/mcu/waveshare_esp32_p4_wifi6_dev_kit"
-sys.path.insert(0, str(MCU / "tools"))
+sys.path.insert(0, str(MCU / "research/tools"))
 import analyze
 import measure
 

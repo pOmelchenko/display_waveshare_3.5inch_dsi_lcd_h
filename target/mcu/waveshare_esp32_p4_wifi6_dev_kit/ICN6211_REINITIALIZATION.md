@@ -43,7 +43,7 @@ LCD standby.
 
 ## Read contract
 
-The [previous transport](main/icn6211.c) uses VC0 LP maximum-return-size
+The [previous transport](research/icn6211.c) uses VC0 LP maximum-return-size
 one and Generic Read with two parameters (offset, 1). The command FIFO and
 reply share a 12 ms attempt deadline. Scheduling can extend observed time.
 The host enables BTA for the request and disables it afterwards. Startup
@@ -52,7 +52,7 @@ writes, DCS, MCU programming, new GT911 settings, eFuse changes or SBC
 changes. The 2C/2D/45 probes are address only. The lack of ACK on J3
 cannot exclude private wiring.
 
-[trace.c](main/trace.c) lists 100 unique offsets. Each is named in Linux
+[trace.c](research/trace.c) lists 100 unique offsets. Each is named in Linux
 and inside its DSI read table. No blind scan, debug ports or unassigned
 holes. Software read permission is weaker evidence than a complete
 silicon side-effect specification. Treat every read, including the
@@ -102,13 +102,13 @@ and source revision. It never writes flash. A fresh directory is required
 per run. With a single USB serial device the port can be omitted.
 
 ```sh
-python tools/measure.py --port "$PORT" --firmware "$APP" --commit "$REV" \
+python research/tools/measure.py --port "$PORT" --firmware "$APP" --commit "$REV" \
   --out "$PRIVATE/loss" --scenario loss
-python tools/measure.py --port "$PORT" --firmware "$APP" --commit "$REV" \
+python research/tools/measure.py --port "$PORT" --firmware "$APP" --commit "$REV" \
   --out "$PRIVATE/reverse" --name reverse --boot "video passive 0" \
   "diag profile combined" "diag order reverse" "diag interval 17000" \
   "diag loss lp11 5000" "diag export"
-python tools/analyze.py "$PRIVATE/loss/raw.jsonl" "$PRIVATE/reverse/raw.jsonl" \
+python research/tools/analyze.py "$PRIVATE/loss/raw.jsonl" "$PRIVATE/reverse/raw.jsonl" \
   --out "$PRIVATE/comparison"
 ```
 
@@ -150,7 +150,7 @@ trials turn off auto-sleep, cycles, touch wake and automatic snapshots.
 Only LP-11 and stopped HS permit reads. Black video, ULPS and PHY shutdown
 are passive controls. A post-reset sample cannot describe ULPS.
 
-[diag.c](main/diag.c) reserves 180000 rows (5,040,000 bytes) in PSRAM
+[diag.c](research/diag.c) reserves 180000 rows (5,040,000 bytes) in PSRAM
 before PHY initialization. No UART output or heap allocation in the
 measurement loop. Touch polling and scheduler yields leave gaps. An attempted
 group must fit, otherwise acquisition stops with overflow. A deadline or
@@ -169,9 +169,9 @@ PHY status and latest GT911 count (FF unavailable). Ignore the payload
 slot unless valid. The runner stores null for failed bytes and rejects
 truncated exports. Logging is deferred. Export can take minutes at 115200.
 
-[measure.py](tools/measure.py) keeps UART and JSONL private. Each read
+[measure.py](research/tools/measure.py) keeps UART and JSONL private. Each read
 has a session, experiment, trace, firmware identity and timing.
-[analyze.py](tools/analyze.py) writes metadata, raw, sample and transition
+[analyze.py](research/tools/analyze.py) writes metadata, raw, sample and transition
 CSV, an SVG per trace and a Markdown comparison. It never borrows bytes
 from another group. CONFIG_480X800 and CONFIG_1024X600 require the matching
 lane count. CONFIG_INCOMPLETE describes 09=00. BIST_DISABLED and

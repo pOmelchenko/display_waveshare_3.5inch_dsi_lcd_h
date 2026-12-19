@@ -1,8 +1,8 @@
 # Waveshare 3.5inch DSI LCD (H) on ESP32-P4
 
-Use `video_lp` on this fixture. The operator reported a steady picture
-with LP enabled for both the horizontal and vertical video periods.
-The horizontal-only profile at the same clock still flickered.
+Start with the [motion and touch example](examples/README.md#motion-and-touch)
+to check the picture and GT911 together. Use the [static cross](examples/README.md#static-cross)
+to check the video link alone. Both examples use the stock ESP-IDF display driver.
 
 This standalone ESP-IDF project targets the ESP32-P4-WIFI6-DEV-KIT Rev1.2
 with ESP32-P4 v3.1, PSRAM and 16 MiB DIO flash. Connect the
@@ -10,86 +10,43 @@ with ESP32-P4 v3.1, PSRAM and 16 MiB DIO flash. Connect the
 the 15-to-15-pin DSI cable for Raspberry Pi 4 while power is disconnected.
 Use the separate UART connector for logs at 115200 baud.
 
-[Issue #4](https://github.com/pOmelchenko/display_waveshare_3.5inch_dsi_lcd_h/issues/4)
-tracks visible flicker on this board. The default static green field with a
-16-pixel white cross makes interruptions easy to spot. Every profile uses 480 × 800
-RGB888, VC0, one data lane (D0), continuous HS clock, no frame ACK and
-internal LDO3 at 2.5 V for the MIPI PHY. The test sends no panel DCS
-commands and leaves the backlight alone. The static build does not use I²C.
+## Build an example
 
-## Power experiment
-
-The separate [ICN6211 and touch wake record](POWER.md) covers
-[issue #9](https://github.com/pOmelchenko/display_waveshare_3.5inch_dsi_lcd_h/issues/9).
-Use `-DWS35H_EXPERIMENT=ON` in a fresh v6.1.1 build directory for UART
-control and read-only bridge diagnostics. On the tested 35H the bars
-remained visible in ULPS. All 100 host recoveries required a PHY reset.
-The ordinary static and interactive builds keep their original behavior.
-
-## Read-only reinitialization study
-
-[Stage A, issue #11](ICN6211_REINITIALIZATION.md) adds passive boot,
-no-video startup, timed register profiles and UART acquisition. The
-experiment now boots without automatic reads. The power record above
-describes the earlier firmware. Use the stage A procedure to select
-startup reads, capture a trace, compare sessions and recover the original
-application. The powered receiver resumed its 480×800 settings in LP-11
-without restarting video. The identity of the writer remains open.
-
-## Stage B oscilloscope measurements
-
-[Local I²C, BIST and bridge EN](ICN6211_STAGE_B.md) documents the
-on-board requests for color bars, the effect of diagnostic reads and
-a temporary BIST override. The [measurement tables](stage-b/README.md)
-separate scope events from ESP timestamps. The write trials used
-temporary bench applications. This target keeps the read-only interface.
-
-## Build without a board
-
-Activate ESP-IDF v5.5.4 or v6.1.1 and run the following in this directory.
+Activate ESP-IDF v5.5.4 or v6.1.1 and run from this directory.
+Each command builds an application without flashing the board.
 
 ```sh
-idf.py -B build-video-lp -DWS35H_PROFILE=video_lp build
-idf.py -B build-baseline -DWS35H_PROFILE=baseline build
-idf.py -B build-motion -DWS35H_PROFILE=video_lp -DWS35H_INTERACTIVE=ON build
+idf.py -B build-motion -DWS35H_INTERACTIVE=ON -DWS35H_EXPERIMENT=OFF build
+idf.py -B build-video-lp -DWS35H_INTERACTIVE=OFF -DWS35H_EXPERIMENT=OFF build
 ```
 
-A fresh build defaults to `video_lp`. CMake caches the selection per
-build directory. Use a distinct directory per profile to keep the images
-side by side. The two SDK versions use different clock, burst mode and
-frame callback APIs. Keep the SDK fixed during each comparison.
+A fresh `idf.py build` selects the static cross and `video_lp`. The operator
+saw a steady image with this profile on the Rev1.2 fixture. Use a separate
+build directory for each application and profile. CMake caches both choices.
+See [how to check the examples](examples/README.md) and
+[bench recovery](#bench-comparison-and-recovery) before replacing an application.
 
-## Motion and touch
+| Directory | Contents |
+| --- | --- |
+| [examples/](examples/README.md) | [Static cross](examples/static_cross.c) and [motion with touch](examples/motion_touch.c), each with its own `app_main` |
+| [main/](main/) | Shared DSI setup, profile selection, drawing and GT911 support |
+| [research/](research/README.md) | Optional v6.1.1 test firmware, UART console, driver adaptations and capture tools for ICN6211, ULPS and touch wake |
 
-The optional interactive build cycles through three PSRAM frame buffers.
-A white dot moves around a 60-position dial. The bar and number below
-show the frame index modulo 60. The center reports rounded submissions
-per second after the first 300 DMA completions. UART logs give the exact
-elapsed microseconds, DMA completions, VSYNC count and submitted buffers.
-On ESP-IDF v5.5.4 the separate VSYNC counter is unavailable and prints
-zero. The v6.1.1 build uses the bridge VSYNC callback on P4 v3.1.
-To check the panel optically, film the index at 240 fps and look for
-roughly four camera frames per step, allowing for rolling shutter and
-capture timing. Count source frames before slow-motion retiming.
+The [power investigation](POWER.md) is ongoing. The examples keep video
+running and do not load the research console or issue bridge reads.
 
-The [35H](https://www.waveshare.com/3.5inch-dsi-lcd-h.htm) supports up to
-five contacts. The test polls the GT911 at 400 kHz on GPIO7 SDA and GPIO8
-SCL, trying the addresses 0x5d and 0x14. It checks the product ID before
-acknowledging reports at 0x814e. It leaves the controller configuration
-unchanged. If detection fails, the corner targets turn amber and animation
-continues. The 15-pin cable has no separate touch interrupt or reset.
+## DSI profiles
 
-1. Tap the four corner targets. Each lights up after a hit in its 96 × 96
-   region. Look for `corners=f` in the log.
-2. Drag a finger across the surface. The two bottom numbers show the first
-   contact's X and Y. The 481 × 801 coordinate range includes 480 and 800,
-   which map to the last pixel. The `edges` counter tracks these samples.
-3. Add fingers one at a time. Rings follow contact IDs. The five top dots
-   show current contacts in white and the previous peak in mint. After
-   release, check `contacts=0`, equal down/up totals and `peak`. The
-   `io` and `invalid` counters separate bus failures from malformed samples.
+[Issue #4](https://github.com/pOmelchenko/display_waveshare_3.5inch_dsi_lcd_h/issues/4)
+tracks visible flicker on this board. Every profile uses 480 × 800 RGB888,
+VC0, one data lane (D0), continuous HS clock, no frame ACK and internal
+LDO3 at 2.5 V for the MIPI PHY. The examples send no panel DCS commands
+and leave the backlight alone. To compare profiles, keep the same SDK
+and set `-DWS35H_PROFILE` in a fresh directory, for example
 
-## What changes between steps
+```sh
+idf.py -B build-baseline -DWS35H_PROFILE=baseline build
+```
 
 | Profile | LP in HFP and HBP | Video mode | HS TX EoTp | Pixel clock | Nominal D0 rate |
 | --- | --- | --- | --- | --- | --- |
@@ -158,7 +115,7 @@ network service startup. No phone or sensor was attached for this check.
 ## Reuse in a USB or Ethernet gateway
 
 - Start with the `video_lp` settings in [profile.h](main/profile.h) and
-  the order of operations in [display_test.c](main/display_test.c).
+  the order of operations in [display.c](main/display.c).
   Keep the DPI and D-PHY clocks on the same APLL. Check its availability
   before configuring other peripherals. The test owns LDO3, the APLL and
   DSI host 0 for its lifetime. Verify the low-level APIs against the

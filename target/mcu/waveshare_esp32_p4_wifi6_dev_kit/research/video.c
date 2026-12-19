@@ -153,7 +153,7 @@ bool video_frame(void)
         previous[back].count = 0;
         dirty[back] = false;
     }
-    motion_paint(frames[back], n % 60, fps, &lab.touch, &previous[back], lab.online);
+    motion_paint(frames[back], n % MOTION_STEPS, fps, &lab.touch, &previous[back], lab.online);
     previous[back] = lab.touch;
     return submit();
 }

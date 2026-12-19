@@ -109,7 +109,7 @@ module supply current separately if an inline meter is available.
   for this boundary, selects command mode and checks D0 Stop with HS
   clock requested. Gate values 0–3 mean running, last transfer requested,
   draining and stopped. The normal IDF driver rearms before the application
-  callback. [experiment.cmake](experiment.cmake) checks both SDK file hashes,
+  callback. [experiment.cmake](research/experiment.cmake) checks both SDK file hashes,
   adapts only build-tree copies, counts underruns and bounds the SDK's two
   startup waits together at 200 ms. Re-audit on any SDK change.
 - `phy.c` clears the HS request, checks both Stop bits, PLL lock, TX direction
