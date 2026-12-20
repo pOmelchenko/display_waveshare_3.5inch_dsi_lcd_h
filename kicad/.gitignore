@@ -1,0 +1,16 @@
+# KiCad session files and generated exports
+*.kicad_prl
+*.lck
+~*
+_autosave-*
+*-backups/
+*.bak
+35H.pdf
+.DS_Store
+
+# Local bench notes, verification output and measurement exports
+.local/
+README.ru.md
+first.png
+start.png
+35H-measurements*.csv
