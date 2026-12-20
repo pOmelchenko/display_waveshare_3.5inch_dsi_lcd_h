@@ -35,6 +35,10 @@ across hosts. The [ESP32-P4 bench firmware](target/mcu/waveshare_esp32_p4_wifi6_
 is a separate v6.1.1 build. A repeatable LCD standby sequence with
 touch active remains open.
 
+The [Stage B report](docs/research/power-management/ICN6211_STAGE_B.md)
+compares 31 scope captures. The [KiCad reconstruction](kicad/) separates
+measured connections from routes inferred from the board photograph.
+
 ## Qualification issues
 
 - Flicker and cold-start stability · [#2](https://github.com/pOmelchenko/display_waveshare_3.5inch_dsi_lcd_h/issues/2)

@@ -1,6 +1,6 @@
 # ICN6211 on the Waveshare 35H, stage B
 
-**18–19 December 2026 · One SKU 33087 module · ESP32-P4 and Rigol DHO924S**
+**18–20 December 2026 · One SKU 33087 module · ESP32-P4 and Rigol DHO924S**
 
 **The module requests color bars over its local I²C bus when video stops.**
 With ESP bridge diagnostics disabled, LP-11, ULPS and a stop with the HS
@@ -9,10 +9,13 @@ The operator saw bars with the backlight off. A later DSI experiment
 briefly cleared the generator bit. The bars and the original settings
 returned even when the ESP omitted its request to return control to I²C.
 
-**There is still no demonstrated LCD sleep sequence that preserves touch.**
-The strongest new lead is an approximately 101 ms low on the bridge EN
-pin during reconfiguration. The initial request for bars occurred with
-EN high. Measuring VDD1 alongside EN is the next test.
+**Holding the Nuvoton-side contact changed both recovery and the backlight.**
+In the [eight follow-up captures](#contact-hold-and-release), the first
+EN pulse followed every observed release by about 3.02 s. The clock face
+returned three times before release in one test. In a separate DSI trial,
+the generator bit was still clear at a check about 10 s after the request.
+The operator saw the light come on when the contact closed. **LCD standby
+with touch wake remains unproven.**
 
 [Stage A](ICN6211_REINITIALIZATION.md) established what the bridge reported
 over DSI. [Power and ULPS](POWER.md) covers the earlier host tests.
@@ -25,25 +28,26 @@ and [#11](https://github.com/pOmelchenko/display_waveshare_3.5inch_dsi_lcd_h/iss
 
 ## What the bus shows
 
-The [23 scope captures](stage-b/captures.csv) include one quiet window.
-In the other 22 files, all **1,034 decoded writes** address local 7-bit
+The [31 distinct scope captures](stage-b/captures.csv) include 23 with
+decoded transactions, two quiet bus windows and six long records analyzed
+only for signal levels and timing. All **1,119 decoded writes** address local 7-bit
 `0x2C`, wire byte `58`. Address, register and data each received an ACK
-level, 3,102 in total. The ESP's external bus saw GT911 at `5D` and no ACK
+level, 3,357 in total. The ESP's external bus saw GT911 at `5D` and no ACK
 at `2C`, `2D` or `45` in stage A. These observations can coexist because
 the probes are on the display PCB. An ACK alone cannot verify a register
 change or identify the initiator.
 
-Splitting at more than 10 ms of idle time gives [111 bursts](stage-b/bursts.csv).
+Splitting at more than 10 ms of idle time gives [117 bursts](stage-b/bursts.csv).
 Only four distinct [ordered sequences](stage-b/sequences.csv) occur.
 Counts describe captured windows, including short excerpts and repeated
 tests on one unit. They do not measure event rates.
 
 | Sequence | Occurrences | Writes per burst | Register order in hex |
 |---|---:|---:|---|
-| `bars` | 30 | 3 | `B6=20 14=43 2A=49` |
+| `bars` | 31 | 3 | `B6=20 14=43 2A=49` |
 | `internal` | 22 | 1 | `56=93` |
-| `prepare` | 26 | 5 | `14=04 11=88 2A=01 2E=40 2F=40` |
-| `setup` | 33 | 24 | Starts at `20=E0` and finishes at `09=10` |
+| `prepare` | 28 | 5 | `14=04 11=88 2A=01 2E=40 2F=40` |
+| `setup` | 36 | 24 | Starts at `20=E0` and finishes at `09=10` |
 
 Every `internal` followed `bars`. The two data ACKs were 101.712–101.784 ms
 apart. The `setup` sequence was identical on every occurrence.
@@ -141,10 +145,12 @@ the P4 PHY and asserting the ICN6211 EN input are separate events.
 
 ## Button on the Nuvoton side
 
-The operator reported continuity from the local bus to pins 5 and 6
-of the N76E003AT20. A momentary switch linked pad 4 on the pin 4 net
-through 2.2 kΩ to pad 5, verified ground. CH3 observed the MCU side of the
-resistor. The experiment leaves the pin's programmed function open.
+The first hand count associated the local bus with N76E003AT20 pins 5
+and 6. The later [continuity map](../../../kicad/README.md) records
+point C on pin 12 and bridge EN on pin 14. The complete SDA/SCL route
+still needs confirmation. The test contact connected pad 4 to pad 5
+(verified ground) through 2.2 kΩ. CH3 observed pad 4 on the MCU side
+of the resistor. A low CH3 reading alone cannot establish MCU reset.
 
 The first `contact` file had uncertain contact bounce and no CH3 timing.
 It contains the same first 85 writes as `boot-10s`. Later trials used
@@ -156,8 +162,9 @@ the final rising crossing of 1.5 V on CH3 as the release reference.
 | `button-b`, live video | 3,172.056 ms | 5,242.262 ms | 254.880 ms |
 | `hold`, uncertain video timing | 3,171.906 ms | 5,242.340 ms | 254.926 ms |
 | `release`, long frame stop | 3,171.046 ms | 5,240.780 ms | No further writes in 4.760 s |
+| `reset-en-scl`, follow-up with EN | 3,171.838 ms | 5,242.128 ms | 594.844 ms |
 
-The first three rows repeat the same 85 writes. The operator saw
+The first three rows and the last repeat the same 85 writes. The operator saw
 darkness, brief bars and the clock face in a no-tap repeat. `release`
 matches the first 56 writes, ending at `2A=49` without `56=93` in the
 remaining capture. The 2.7 V scope trigger differs from the 1.5 V
@@ -411,8 +418,8 @@ No touch was required to restart video.
 ### Acquisition limits
 
 The DHO924S Memory BIN files were decoded from analog samples.
-CH1 was SCL and CH2 SDA on the earlier bus captures. The **three EN
-files have CH1 SDA and CH2 SCL**, verified by decoding both orders.
+CH1 was SCL and CH2 SDA on the earlier bus captures. The **three initial
+EN files have CH1 SDA and CH2 SCL**, verified by decoding both orders.
 All three stored 20 s at 500 kSa/s per channel despite a requested
 shorter time base on the repeats. The files do not establish that the
 intended CH4 trigger was used. A USB-UART interruption after run 1
@@ -428,6 +435,146 @@ the decode. These checks do not certify electrical setup and hold times.
 EN width uses a falling crossing below 1 V and recovery to at least 2 V.
 See the [data dictionary](stage-b/README.md) for all time origins.
 
+## Contact hold and release
+
+The following eight records extend the original 23. CH1 monitored SDA,
+CH2 SCL, CH3 the resistive contact and CH4 ICN6211 EN. The rig had no
+optical sensor, current probe or shared time marker with the ESP32-P4.
+Scope intervals below use only the scope clock. The ESP pauses come
+from the [host log extracts](stage-b/contact-host.csv). Visual observations
+come from the operator. All controlled frame stops here kept HS requested
+on an already configured module.
+
+### What changed while the contact was closed
+
+The [longest continuous CH3 low](stage-b/contact-windows.csv) in each
+file had a median between 0.602 and 0.605 V. Throughout those intervals
+all sampled SDA, SCL and EN levels exceeded 3 V. No local bus traffic or
+low EN pulse was visible within them. The 1.5 V crossings identify contact
+changes. Bounce and clipped windows matter when comparing durations.
+
+| Capture | Longest low, s | First EN fall after final release, ms | Independent observation |
+|---|---:|---:|---|
+| `reset-en-repeat` | 9.998826 to file end | Outside file | 27 CH3 crossings in 1.382 ms at closure. Bus and EN stayed high throughout the 20 s record. |
+| `reset-en-scl` | 6.977570 from file start | 3020.854 | Final release at 6.977582 s. The separate passive stop lasted 10.001025 s. |
+| `hold-minute` | 9.581320 from file start | 3021.380 | Host pause 60.007432 s. GT911 detected another tap. The operator reported darkness before release, then bars and the clock face. Only part of the hold is in the file. |
+| `hold-return-force` | 13.599990 | 3020.310 | The operator saw motion resume before release after a 10.003525 s pause. The force trigger supplied no video reference. |
+| `contact-bounce` | 7.736470 | 3020.390 | No planned video pause. Three intervening highs lasted 2.02, 2.43 and 61.27 ms. The cause of the reported dimming remains unclear. |
+| `hold-three` | 43.213670 | 3019.970 | The clock face moved again before release on all three returns. The operator noticed no bars. The file ends 3.337150 s after release, too early to check the usual 5.24 s event. |
+| `backlight-ab` | 11.156440 | 3019.790 | In darkness the operator saw the light go out in A (open) and stay on in B (closed). |
+| `dark-hold-repeat` | 42.704860 | 3019.790 | The light went out before closure. Closing the contact lit the bars, which then disappeared. The operator saw the clock face after release. |
+
+Across the seven visible releases, the [first EN fall](stage-b/contact-en.csv)
+was 3019.790–3021.380 ms later. The second fell at 3759.650–3761.740 ms
+in all six files long enough to show it. The third varied considerably,
+from 5599.030 to 26043.280 ms. All 20 observed EN pulses, including one
+before closure in `backlight-ab`, lasted 100.820–100.910 ms. Release
+predicts the initial sequence much better than the later recovery.
+No supply rail was recorded.
+
+### A release with decoded writes
+
+Both `reset-en-*` captures contain 20 s at 500 kSa/s per channel.
+In `reset-en-scl` the same 85 writes and 255 ACK bits decoded at 1.2,
+1.5, 1.7 and 2.0 V. All five [release comparisons](#button-on-the-nuvoton-side)
+agree through the first 56 writes. The spread in release-to-`2A=49`
+ACK time was 1.560 ms. The next `2A=01` ACK in this record came after
+594.844 ms, more than twice the live-video interval. The video boundary
+was unmarked, so that difference cannot be assigned to a specific frame.
+
+| Pulse | EN fell, ms | EN rose, ms | First setup START, ms | Rise to START, ms |
+|---|---:|---:|---:|---:|
+| 1 | 3020.854 | 3121.706 | 3171.838 | 50.132 |
+| 2 | 3760.896 | 3861.734 | 3911.872 | 50.138 |
+| 3 | 5940.546 | 6041.398 | 6091.536 | 50.138 |
+
+Times are relative to the final CH3 rise. EN was high at both marked
+data ACKs. The third fall followed the clear ACK by 103.574 ms.
+The diagram rounds each burst START and EN edge to 20 ms. Label widths
+are for readability. The arrow gives the measured gap between ACKs.
+
+![Three EN pulses and six decoded I²C bursts after release in reset-en-scl](stage-b/contact-release.svg)
+
+<details>
+<summary>Show editable WaveDrom source</summary>
+
+```wavedrom
+{"signal": [
+    {"name": "I²C", "wave": "z..................3....z..................5....z.......3....z............................................................4....z........................5....z.......3....z...............", "period": 0.5, "data": "S P S B P S"},
+    {"name": "EN", "wave": "1..........0....1...............................0....1.......................................................................................................0....1.......................", "period": 0.5, "node": "..........................................................................................................................A.............................B................................."}
+  ],
+  "edge": ["A->B 594.844 ms"],
+  "config": {"skin": "narrower"},
+  "head": {"text": "reset-en-scl     ·     Milliseconds from contact release     ·     40 ms per division", "tick": "70 40.", "every": 10},
+  "foot": {"text": "S   setup (24 writes)        P   prepare (2A=01)        B   bars (2A=49)        Arrow   data ACK to data ACK"}
+}
+```
+
+</details>
+
+### Recovery and backlight with no bridge diagnostics
+
+The other six captures used 100 kSa/s per channel. At 10 µs per sample
+the [SDA transitions](stage-b/contact-sda.csv) locate activity, but do
+not resolve the bus bytes reliably. Similar timing alone cannot establish
+a BIST write. In particular, `hold-minute` shows a third EN fall 26.043 s
+after release. Its name refers to the host pause. There is no 60 s
+continuous contact record.
+
+In `hold-three`, one tap started three passive stops of 5.004258,
+5.006609 and 5.009942 s. Measured DMA and VSYNC rates on return were
+59.974, 59.817 and 59.974 Hz respectively. No DSI errors, host I²C
+errors or underruns were reported. The operator's observations place
+all three returns before release. This supports resuming an already
+configured link without a fresh local setup for every stop. It says
+nothing about cold startup or ULPS.
+
+In `backlight-ab` the two tap-initiated pauses lasted 6.004081 and
+6.006615 s. With the contact open, the four SDA groups matched the
+relative START times in `en-6s` within 32 µs. During the stable low
+there were no observed groups. Recovery rates were 59.931 and 59.930 Hz.
+This single comparison in darkness links contact state to visible light.
+CH4 measures bridge EN. No channel measured the LED driver control.
+
+### Clearing BIST after the light went out
+
+On 20 December the temporary **Switch** build repeated the same
+`7A=C1 → 2A=41 → 7A=3E` requests with video stopped. The
+[readback table](stage-b/dark-readback.csv) distinguishes requests,
+failed attempts and valid bytes. Its time origin is entry to
+`video_stop` on the ESP. Only the last row below has a scope capture.
+
+| Trial | Valid `2A` before / immediately after | First valid later read from start of the clear request | Valid later `2A` | Read errors |
+|---|---|---:|---|---|
+| Open control | `49 / 41` | 9.999570 s | `49` twice | Initial ID and later `2A`, both `0x40` |
+| Contact unverified | `49 / 41` | 9.999568 s | `49` twice | Initial `0x240`, later `0x40` |
+| `dark-hold-repeat` | `49 / 41` | 9.987267 s | `41` three times | Initial ID `0x40` |
+
+In the open control and the captured repeat the clear request started
+at 10.112697 s. The first valid read of `41` started 63 µs later.
+Three more reads returned `41` after handback to `3E`. At the later
+check both trials still read `7A=3E`. The open control's first attempt
+failed, which could itself disturb the receiver. The gap between checks
+contains no observations of the register.
+
+On the scope, SDA activity began at 49.556290 and 49.660210 s.
+CH3 stayed low from 50.000010 to 92.704870 s, then bounced until
+92.708660 s. Minimum SDA, SCL and EN levels in the long low were
+3.155, 3.193 and 3.052 V. Neither DSI request timing nor the instant
+the bars disappeared can be placed exactly on that time axis.
+
+During the repeat the ESP counted 2,170 additional GT911 polls over
+22.050 s with stationary DMA and VSYNC counters. No touch was attempted.
+There were two host DSI error indications by recovery, one failed read
+and no I²C errors. The host resumed at 60 Hz. A separate earlier
+tap-driven trial did not register a second tap. Polling alone cannot
+qualify wake on touch.
+
+**The later read supports a longer BIST override with the contact held.**
+The one paired comparison cannot identify the writer or prove continuous
+suppression. The light came back on when the contact closed. This still
+fails the display sleep objective.
+
 ## Implications for Linux and the next measurement
 
 | Hypothesis | Supporting evidence | Remaining limitation | Status |
@@ -436,7 +583,9 @@ See the [data dictionary](stage-b/README.md) for all time origins.
 | BIST in ICN6211 produces the observed picture | Mode 4 readback, visual bars, temporary clearance and return | No synchronized optical marker | Strong evidence |
 | A diagnostic read is required to start the bars | Some read trials blink | Passive stops reproduce the enable and bars | Rejected |
 | Read traffic can provoke reconfiguration | Extra EN pulse and setup with one delayed group, timing changes with read schedule | No common marker or packet isolation | Strong evidence |
-| N76E003AT20 initiates local setup | Bus continuity and reproducible response to pin 4 release | Master drive direction and reset function unverified | Strong evidence |
+| N76E003AT20 participates in reconfiguration | EN continuity to pin 14, quiet bus during holds, first EN fall about 3.02 s after release in 7/7 windows | Drive direction and firmware function unverified | Strong evidence |
+| The held contact is sufficient to turn off the backlight | One early pause looked dark, with uncertain contact timing | Light persisted in B and returned on closure in the dark repeat | Rejected |
+| A held contact can delay restoration of BIST after a DSI clear | At the later probe the repeat returned `41` three times, the open control returned `49` twice | One pair, different read errors and no common marker | Weak evidence |
 | Leaving `7A=C1` keeps BIST off through the next probe | Temporary `41` verified | `3E` and `49` returned without an ESP handback | Rejected |
 | 1024×600 is a power-on default | Stage A transient, EN low and no local writes of that geometry | No synchronized reset, power and readback trace or reset map | Inconclusive |
 | A free-running watchdog periodically reloads the bridge | Repetitions during stage A polling | The schedule changed with diagnostic traffic and passive traces lack a stable period | Inconclusive |
@@ -456,6 +605,17 @@ The [Configurator discussion](https://github.com/tdjastrzebski/ICN6211-Configura
 describes test patterns. None supplies a verified 35H standby contract.
 Ask Waveshare for the SKU-specific schematic, EN and supply routing,
 loss-of-video policy and supported standby command with touch active.
+
+### Next measurements on the module
+
+The [backlight map](../../../kicad/README.md#measured-paths-and-component-identification)
+places X1 on Nuvoton pin 3. The measured path from X1 to Z through
+the 01B part is about 1 kΩ. Record both sides together with the
+contact and an optical or current measurement. Compare closing before
+and after frame loss. Keep a separate run for SDA, SCL, EN and a common
+host marker. Verify a fresh GT911 press and release while dark and test
+whether it actually starts recovery. A timer-driven return cannot
+demonstrate touch wake.
 
 ### Pending measurement of VDD1
 
@@ -487,7 +647,7 @@ Checking out the base alone produces no write commands.
 | Trials | Application SHA-256 |
 |---|---|
 | Controls and direct clear | `322a4d09e4eaf041c03a9879e86452416227e8d78f8eba66ee7e982743431a68` |
-| Switch | `a167356b53a11aeff0af46dd2025c5bbe6281a16d859f6a91325b36d0033bc4b` |
+| Switch, including the 20 December trials | `a167356b53a11aeff0af46dd2025c5bbe6281a16d859f6a91325b36d0033bc4b` |
 | Retain | `f0d3d92d24ddaf699d05f449a5366f47ee50ac8480b837e2e74bf2beaccfd0cd` |
 
 Only 66 factory application sectors (`0x10000–0x51FFF`) were changed
