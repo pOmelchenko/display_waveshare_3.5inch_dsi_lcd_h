@@ -146,7 +146,7 @@ the P4 PHY and asserting the ICN6211 EN input are separate events.
 ## Button on the Nuvoton side
 
 The first hand count associated the local bus with N76E003AT20 pins 5
-and 6. The later [continuity map](../../../kicad/README.md) records
+and 6. The later [continuity map](../../../kicad/MEASUREMENTS.md) records
 point C on pin 12 and bridge EN on pin 14. The complete SDA/SCL route
 still needs confirmation. The test contact connected pad 4 to pad 5
 (verified ground) through 2.2 kΩ. CH3 observed pad 4 on the MCU side
@@ -608,7 +608,7 @@ loss-of-video policy and supported standby command with touch active.
 
 ### Next measurements on the module
 
-The [backlight map](../../../kicad/README.md#measured-paths-and-component-identification)
+The [backlight map](../../../kicad/MEASUREMENTS.md#measured-paths-and-component-identification)
 places X1 on Nuvoton pin 3. The measured path from X1 to Z through
 the 01B part is about 1 kΩ. Record both sides together with the
 contact and an optical or current measurement. Compare closing before

@@ -1,100 +1,63 @@
-# Waveshare 3.5inch DSI LCD (H) schematic reconstruction
+# Waveshare 3.5inch DSI LCD (H) in KiCad
 
-Revision 0.2 covers one SKU 33087 module. The goal is to trace control of the
-backlight and ICN6211 during video loss and recovery. Related investigations
-include [display sleep](https://github.com/pOmelchenko/display_waveshare_3.5inch_dsi_lcd_h/issues/9)
-and [bridge reinitialization](https://github.com/pOmelchenko/display_waveshare_3.5inch_dsi_lcd_h/issues/11).
-This partial model is for bench measurements only. It omits unexamined pins
-and has no footprints. All reference designators and probe names are local.
+Open [35H.kicad_pro](35H.kicad_pro) in KiCad 10. From the same project
+manager, open both the [schematic](35H.kicad_sch) and the [board](35H.kicad_pcb).
+This is a photo-based reconstruction of the controller side of one module.
+See the [measurement log](MEASUREMENTS.md) for what has been verified.
+Do not use the project for fabrication.
 
-Open [35H.kicad_pro](35H.kicad_pro) in KiCad 10, then open
-[35H.kicad_sch](35H.kicad_sch). The project loads its own symbol library
-through [sym-lib-table](sym-lib-table). Double-click **Optical traces** for
-the second sheet. Check the **Evidence** field before relying on a connection.
+## Find a component on the photo
 
-## Measured paths and component identification
+1. On the overview, double-click **Nuvoton**. Select R8 or one of its pins.
+   The PCB editor should select the corresponding footprint or pad by U1.
+   To go back, select the footprint in the PCB editor.
+2. If the selection stays in one window, use **Select on PCB** in the
+   schematic or **Select → Select on Schematic** on the board. Check
+   selection cross-probing in **Preferences → Display Options**.
+3. In the PCB Appearance panel, show **35H.Photo** and enable **Image**
+   under **Objects**. Adjust opacity there. Toggle **35H.References** for
+   designators and **35H.Probes** for four shared contacts. Hide the
+   ratsnest to inspect the photo without unrouted connection lines.
+4. To locate TP1, TP2, TP6 or TP8, select U1.12, U1.14, C1.1 or C2.1
+   respectively. Those contacts already have pads. TP3, TP4, TP5 and TP7
+   have their own footprints.
 
-The first sheet records resistance measurements taken with power disconnected.
-Zero means within the resolution of the meter and leads. Continuity alone
-cannot establish signal direction or which device drives a line.
+KiCad documents [selection cross-probing](https://docs.kicad.org/10.0/en/eeschema/eeschema.html#cross-probing_from_the_pcb)
+and [reference images](https://docs.kicad.org/10.0/en/pcbnew/pcbnew.html#using_reference_images).
+The photo is embedded and locked. Replacing the standalone JPEG does
+not update the board.
 
-| Path | Evidence and limits |
-| --- | --- |
-| Bridge enable | B (TP2), Nuvoton U1 pin 14 and Chipone U2 pin 11 measured near lead resistance, about 0.2 Ω. |
-| Local clock | C (TP1) has continuity to U1 pin 12. The complete route to U2 still needs testing. |
-| Ground | G (TP5) has continuity to U1 pin 7. U3 pin 2 also connects to ground. |
-| Backlight control | X1 (TP3) connects to U1 pin 3 and the M end of the 01B resistor. K is the opposite end. Z is on the 0 Ω link toward U3 pin 4. Branch order across that link remains uncertain. |
-| Bias resistor | L connects to U3 pin 6 and P to U3 pin 4. The 01C marking suggests 10 kΩ. The in-circuit reading was about 7 kΩ. Supply voltage remains open. |
-| Driver U3 | The GJL marking and traced pins 2, 4 and 6 agree with an AP3032. This identification is provisional. Backlight state alone cannot establish LCD sleep. |
+## Sheet index
 
-| Probe pair | Reading |
-| --- | ---: |
-| X1 to M | 0 Ω |
-| X1 to K | 1 kΩ |
-| X1 to Z | 1 kΩ |
-| X1 to U1 pin 3 | 0 Ω |
-| Z to K | 0 Ω |
+| Page | Sheet | Contents |
+| ---: | --- | --- |
+| 1 | [Overview](35H.kicad_sch) | Six interconnected functional sheets |
+| 2 | [Power](Power.kicad_sch) | Host +3V3, local VDD, C1, ground and supply contacts |
+| 3 | [MIPI DSI](DSI.kicad_sch) | J1, RN1–RN3, DSI inputs and host I²C |
+| 4 | [ICN6211](Bridge.kicad_sch) | U2, all RGB outputs, EN and suspected local bus connections |
+| 5 | [Nuvoton](MCU.kicad_sch) | U1, R8, C2, P2.0 and control signals |
+| 6 | [Backlight](Backlight.kicad_sch) | U3 candidate and control path through R1–R3 |
+| 7 | [Touch](Touch.kicad_sch) | J2 and the proposed R4/R5 links to the GT911 flex |
 
-## Routes inferred from the photograph
+Keep [35H.kicad_sym](35H.kicad_sym), [35H.pretty](35H.pretty/),
+[sym-lib-table](sym-lib-table) and [fp-lib-table](fp-lib-table) next to
+the project. The other symbols and footprints use the KiCad libraries.
 
-[Traces.kicad_sch](Traces.kicad_sch) keeps photo-based hypotheses separate
-from the measured sheet. M1–M3 mark where tracing stops. Their pins have no
-internal connections. Separate local labels do not establish isolation of
-the two I²C buses.
+## Bench maps and checks
 
-| Group | Remaining checks |
-| --- | --- |
-| J1 and RN1–3 | Verify connector orientation, links inside the three four-terminal parts and the hidden clock route. Visible D1 traces do not establish a two-lane operating mode. |
-| Touch bus | Check the two 0 Ω links from J1 pins 11 and 12 toward J2 pins 6 and 5. The latter numbers come from the flex markings. |
-| Local I²C | Check both ends of each 472 resistor against U1 pins 12 and 11. The common supply and the connections to U2 pins 9 and 10 remain provisional. |
-| RGB | [RGB.csv](RGB.csv) lists 24 proposed endpoints, including 11 pads, 12 vias and one edge. The panel pin numbers and RGB bit order remain unknown. |
+Open the [trace map](traces.html) and [probe map](measurements.html)
+locally with [35H.jpg](35H.jpg) in the same directory.
+[RGB.csv](RGB.csv) lists visible endpoints.
 
-Coordinates use the top left of [35H.jpg](35H.jpg) as the origin on a
-1820 × 1170 grid with the Waveshare lettering upright. L01 is the leftmost
-visible solder joint in the upper row of the large panel connector. Dashed
-segments cross obscured areas. The macro photograph combines views of the
-same board. Verify continuity before promoting any inferred route.
-
-## Offline bench maps
-
-Keep the two HTML files beside the shared photo and open them locally in a
-browser. The controls and probe instructions are in Russian.
-
-1. In [the trace map](traces.html), select a group or RGB output. Click the
-   photo to enlarge a region. Hide the overlay to inspect the underlying image.
-2. Before measuring resistance, disconnect all power, USB and scope leads.
-   Leave the temporary reset contact open and verify zero voltage. Do not
-   connect or disconnect the flex under power. Do not drive unknown pads.
-3. Check lead resistance. Open [the measurement map](measurements.html)
-   and select a field to highlight both probe points. The five readings
-   above are prefilled. The next open checks are X2 to G and X3 to G.
-   The earlier point B on EN is distinct from B1 and B2 on the 472 resistor.
-4. Record units, keep unmeasured fields empty and use OL for overrange.
-   Export the CSV before reloading or closing the page. Store local exports
-   in this folder under the default name or in `.local/`.
-
-## Local checks and preview
-
-Run these commands from this directory. The PDF link in the trace map uses
-the local two-page export generated by the last command.
+Run from this directory with KiCad CLI 10 and Python 3.
 
 ```sh
-mkdir -p .local
-kicad-cli sch erc --exit-code-violations -o .local/erc.txt 35H.kicad_sch
-kicad-cli sch export netlist --format kicadxml -o .local/net.xml 35H.kicad_sch
+python3 check.py
 kicad-cli sch export pdf -o 35H.pdf 35H.kicad_sch
 ```
 
-KiCad CLI 10.0.9 reported zero ERC errors and warnings on both sheets.
-The exported netlist matched all 53 modeled nets, including 46 inferred
-nets. These checks cover file connectivity. Physical checks remain open
-for X2, X3, reset, power distribution, RGB timing and panel control.
-
-## References
-
-- [Nuvoton N76E003, rev. 1.08, TSSOP-20, p. 11](https://www.nuvoton.com/export/resource-files/DS_N76E003_EN_Rev1.08.pdf#page=11)
-- [Chipone ICN6211, v0.4, pp. 9–10](https://forum.cool-pi.com/assets/uploads/files/1674954399437-icn6211_mipi_rgb_specification_v04.pdf#page=9)
-- [Diodes AP3032, rev. 1.2, pp. 2–3](https://www.mouser.com/datasheet/2/115/AP3032-271463.pdf#page=2)
-- [Stackpole EIA-96 marking table](https://www.stackpole-europe.com/PDF/SEI-Packaging.pdf#page=16)
-- [Fluke resistance measurement procedure](https://media.fluke.com/e1cd3028-893f-4a9a-8a67-b10800c0e814_original%20file.pdf#page=12)
-- [Waveshare 3.5inch DSI LCD (H)](https://www.waveshare.com/wiki/3.5inch_DSI_LCD_%28H%29)
+The check generates the netlist, ERC and DRC reports in `.local/`.
+It verifies the [documented baseline](MEASUREMENTS.md#electrical-check-of-revision-04),
+including the sheet order, selection paths, board parity and original
+JPEG bytes. The local PDF links the overview with its six child sheets.
+Keep generated files out of Git.

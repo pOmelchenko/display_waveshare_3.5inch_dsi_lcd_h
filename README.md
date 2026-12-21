@@ -36,8 +36,9 @@ is a separate v6.1.1 build. A repeatable LCD standby sequence with
 touch active remains open.
 
 The [Stage B report](docs/research/power-management/ICN6211_STAGE_B.md)
-compares 31 scope captures. The [KiCad reconstruction](kicad/) separates
-measured connections from routes inferred from the board photograph.
+compares 31 scope captures. The [KiCad project](kicad/) links the seven
+schematic sheets to the board photograph. The [measurement log](kicad/MEASUREMENTS.md)
+separates measured connections from routes inferred from the photo.
 
 ## Qualification issues
 

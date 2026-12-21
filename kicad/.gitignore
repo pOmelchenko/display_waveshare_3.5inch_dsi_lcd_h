@@ -6,6 +6,7 @@ _autosave-*
 *-backups/
 *.bak
 35H.pdf
+35H-placement.pdf
 .DS_Store
 
 # Local bench notes, verification output and measurement exports
