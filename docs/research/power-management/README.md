@@ -14,9 +14,13 @@ a continuous HS clock request, LP-11 and ULPS, including trials without
 DSI reads. The evidence points to the ICN6211 test generator. The identity
 of the local master still needs confirmation.
 
-A temporary DSI override cleared BIST only briefly. Diagnostic reads can
-also disturb the receiver. Start host comparisons with a passive run and
-record touch, backlight, visible pixels and video recovery separately.
+In [the contact comparison](ICN6211_STAGE_B.md#contact-hold-and-release),
+the first EN fall followed each observed release by about 3.02 s.
+When the Nuvoton-side contact was held, three short passive stops
+recovered before release. In a separate trial a DSI clear still read
+back with BIST disabled about 10 s later. The open control had returned
+to bars by that check. Closing the contact also turned the backlight
+on. Diagnostic traffic can disturb the receiver. Keep a passive control.
 
 ## Evidence by experiment
 
@@ -41,6 +45,7 @@ for continuous video checks.
   last frame, stop mode and power history. Include an unpolled control.
   Qualify the recovered picture and touch on each host independently.
 
-The next module measurement is [VDD1 alongside EN](ICN6211_STAGE_B.md#pending-measurement-of-vdd1).
+Next, compare [backlight control and optical output](ICN6211_STAGE_B.md#next-measurements-on-the-module)
+and record [VDD1 alongside EN](ICN6211_STAGE_B.md#pending-measurement-of-vdd1).
 A Linux standby procedure still needs repeatable optical, current and wake
 measurements on the destination hardware.

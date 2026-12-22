@@ -1,0 +1,705 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "d4eeb998-5c25-4eb0-aacf-8385eca9814b")
+	(paper "A4")
+	(title_block
+		(title "35H - Overview")
+		(date "2026-12-22")
+		(rev "0.4")
+		(company "Waveshare 3.5inch DSI LCD (H)")
+	)
+	(lib_symbols)
+	(junction
+		(at 247.65 97.79)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "89227787-8483-561c-9fc0-ca8da121873f")
+	)
+	(wire
+		(pts
+			(xy 83.82 63.5) (xy 129.54 63.5)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "01d6fba2-0c67-56a4-9bcd-db393b60babb")
+	)
+	(wire
+		(pts
+			(xy 247.65 97.79) (xy 247.65 114.3)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0916516c-9bea-5310-858f-70602ce5bdf8")
+	)
+	(wire
+		(pts
+			(xy 63.5 36.83) (xy 63.5 20.32)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "28b09106-d88a-5ed5-909a-660a734448e2")
+	)
+	(wire
+		(pts
+			(xy 152.4 82.55) (xy 152.4 114.3)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3283c288-95c9-5fa5-b0ac-a2c271f99aff")
+	)
+	(wire
+		(pts
+			(xy 64.77 82.55) (xy 64.77 114.3)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3cd25d9d-fa42-5ae2-b28d-6a6d86a3da96")
+	)
+	(wire
+		(pts
+			(xy 175.26 97.79) (xy 175.26 114.3)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "46ca6957-c0f4-5a54-a8ee-6c50caadb6ef")
+	)
+	(wire
+		(pts
+			(xy 247.65 97.79) (xy 175.26 97.79)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4a681c28-34c4-5014-b84a-2cdf96bd7e63")
+	)
+	(wire
+		(pts
+			(xy 187.96 137.16) (xy 224.79 137.16)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5f99df4c-0783-5713-b819-1cb33f347d6c")
+	)
+	(wire
+		(pts
+			(xy 83.82 69.85) (xy 129.54 69.85)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7763dfb8-66ec-58c6-87ec-a25e5c19d0e0")
+	)
+	(wire
+		(pts
+			(xy 247.65 82.55) (xy 247.65 97.79)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "83b35fb7-44e8-56a9-a33a-43d6fd6fb0e8")
+	)
+	(wire
+		(pts
+			(xy 83.82 53.34) (xy 129.54 53.34)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d185a078-7827-55b7-adf7-e7db19d43401")
+	)
+	(wire
+		(pts
+			(xy 63.5 20.32) (xy 248.92 20.32)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d3cb0fde-b9da-5069-ba2f-7db8c29df7ef")
+	)
+	(wire
+		(pts
+			(xy 248.92 20.32) (xy 248.92 36.83)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e61e840a-996c-5bda-a181-00aaf62f9d88")
+	)
+	(wire
+		(pts
+			(xy 45.72 82.55) (xy 45.72 114.3)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ef46e911-b7fd-5386-a07f-b108cd107874")
+	)
+	(wire
+		(pts
+			(xy 83.82 46.99) (xy 129.54 46.99)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fa2f794f-9dfb-5d44-b0d4-b8a32a23d23d")
+	)
+	(label "RX_D1P"
+		(at 100.33 53.34 0)
+		(effects
+			(font
+				(size 1.143 1.143)
+			)
+			(justify left bottom)
+		)
+		(uuid "22d2b6b8-0bca-57e4-8f48-38c1468dcbb4")
+	)
+	(label "BL_MCU"
+		(at 200.66 137.16 0)
+		(effects
+			(font
+				(size 1.143 1.143)
+			)
+			(justify left bottom)
+		)
+		(uuid "3e715e9d-b0d1-5b09-8338-fa8d38a397ff")
+	)
+	(label "RX_D0N"
+		(at 100.33 63.5 0)
+		(effects
+			(font
+				(size 1.143 1.143)
+			)
+			(justify left bottom)
+		)
+		(uuid "85837d5d-ab11-5526-936c-a7d3ff90dd25")
+	)
+	(label "RX_D0P"
+		(at 100.33 69.85 0)
+		(effects
+			(font
+				(size 1.143 1.143)
+			)
+			(justify left bottom)
+		)
+		(uuid "9a9bbb88-265c-5bb9-a5ce-74b11dcf99fc")
+	)
+	(label "RX_D1N"
+		(at 100.33 46.99 0)
+		(effects
+			(font
+				(size 1.143 1.143)
+			)
+			(justify left bottom)
+		)
+		(uuid "fbc97b3a-558c-58e2-a708-da2ebaa17b94")
+	)
+	(sheet
+		(at 25.4 114.3)
+		(size 58.42 39.37)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.254)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "4bcddbbb-7fa4-5831-b88a-f1606a2a3092")
+		(property "Sheetname" "Touch"
+			(at 54.61 133.985 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 2.35 2.35)
+				)
+			)
+		)
+		(property "Sheetfile" "Touch.kicad_sch"
+			(at 25.4 156.464 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "HOST_SCL" bidirectional
+			(at 64.77 114.3 90)
+			(uuid "a7078ec4-dc8f-561a-9023-70fc3db4e000")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "HOST_SDA" bidirectional
+			(at 45.72 114.3 90)
+			(uuid "3e3cf9ac-62a3-5061-8aa8-c947cb12e5f1")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(instances
+			(project "35H"
+				(path "/d4eeb998-5c25-4eb0-aacf-8385eca9814b"
+					(page "7")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 224.79 114.3)
+		(size 49.53 39.37)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.254)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "7d627ea4-fa8e-558c-acd4-c169c6172582")
+		(property "Sheetname" "Backlight"
+			(at 249.555 133.985 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 2.35 2.35)
+				)
+			)
+		)
+		(property "Sheetfile" "Backlight.kicad_sch"
+			(at 224.79 156.464 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "BL_MCU" passive
+			(at 224.79 137.16 180)
+			(uuid "14bfda51-4aa5-5812-a24f-fbde686c92b6")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "VDD" passive
+			(at 247.65 114.3 90)
+			(uuid "9d6bb833-ec5b-5dfc-b022-b6fedb61962e")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(instances
+			(project "35H"
+				(path "/d4eeb998-5c25-4eb0-aacf-8385eca9814b"
+					(page "6")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 224.79 36.83)
+		(size 49.53 45.72)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.254)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "9f1975ad-3a16-5bea-b17e-974bed1a47dc")
+		(property "Sheetname" "Power"
+			(at 249.555 59.69 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 2.35 2.35)
+				)
+			)
+		)
+		(property "Sheetfile" "Power.kicad_sch"
+			(at 224.79 85.344 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "+3V3" passive
+			(at 248.92 36.83 90)
+			(uuid "cf2714df-5884-5067-addd-81b482213438")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "VDD" passive
+			(at 247.65 82.55 270)
+			(uuid "4be26465-c24e-57f2-bae2-6d4d9ffccad4")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(instances
+			(project "35H"
+				(path "/d4eeb998-5c25-4eb0-aacf-8385eca9814b"
+					(page "2")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 129.54 36.83)
+		(size 58.42 45.72)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.254)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "a9a4bf4d-ec12-54da-b9a3-6feb057197de")
+		(property "Sheetname" "ICN6211"
+			(at 158.75 59.69 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 2.35 2.35)
+				)
+			)
+		)
+		(property "Sheetfile" "Bridge.kicad_sch"
+			(at 129.54 85.344 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "RX_D1N" input
+			(at 129.54 46.99 180)
+			(uuid "dcf6e8c0-440d-5cca-8e06-be06828210cf")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "RX_D1P" input
+			(at 129.54 53.34 180)
+			(uuid "a2bef179-c1b6-502d-bb0e-29fadb1a7ca3")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "RX_D0N" input
+			(at 129.54 63.5 180)
+			(uuid "456fa122-8b5d-53e2-bb30-52febba15046")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "RX_D0P" input
+			(at 129.54 69.85 180)
+			(uuid "e91c1db8-efed-5725-8bae-1cc20610a17b")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "BRIDGE_EN" input
+			(at 152.4 82.55 270)
+			(uuid "ef824888-2c2b-5d8a-a200-d55fc8ce5542")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(instances
+			(project "35H"
+				(path "/d4eeb998-5c25-4eb0-aacf-8385eca9814b"
+					(page "4")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 25.4 36.83)
+		(size 58.42 45.72)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.254)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "ae9f0f72-603f-537c-ae2f-54eda512f0a2")
+		(property "Sheetname" "MIPI DSI"
+			(at 54.61 59.69 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 2.35 2.35)
+				)
+			)
+		)
+		(property "Sheetfile" "DSI.kicad_sch"
+			(at 25.4 85.344 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "+3V3" passive
+			(at 63.5 36.83 90)
+			(uuid "96c6ae74-11b9-5bdd-add3-1fe33b213bb1")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "RX_D1N" passive
+			(at 83.82 46.99 0)
+			(uuid "e5604229-ebbc-5df0-af9a-c6a9ca31d1be")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "RX_D1P" passive
+			(at 83.82 53.34 0)
+			(uuid "0b90e95a-436f-509c-85b3-aaa359797bf8")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "RX_D0N" passive
+			(at 83.82 63.5 0)
+			(uuid "ad1f856a-2785-552c-befd-4e81b9d3ede8")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "RX_D0P" passive
+			(at 83.82 69.85 0)
+			(uuid "6872a5f2-6a1f-5bfe-b53e-c81403f5870c")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "HOST_SCL" passive
+			(at 64.77 82.55 270)
+			(uuid "7246879b-f3ef-5cc1-8502-94b3b5b5c63c")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "HOST_SDA" passive
+			(at 45.72 82.55 270)
+			(uuid "7a151b15-232f-518e-b9ae-6167168b9e88")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(instances
+			(project "35H"
+				(path "/d4eeb998-5c25-4eb0-aacf-8385eca9814b"
+					(page "3")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 129.54 114.3)
+		(size 58.42 39.37)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.254)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "dca2e635-88f8-56b9-9ad9-23761a25d422")
+		(property "Sheetname" "Nuvoton"
+			(at 158.75 133.985 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 2.35 2.35)
+				)
+			)
+		)
+		(property "Sheetfile" "MCU.kicad_sch"
+			(at 129.54 156.464 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "VDD" passive
+			(at 175.26 114.3 90)
+			(uuid "dc700a43-0dde-5a12-ba1b-9fc3e0767340")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "BRIDGE_EN" bidirectional
+			(at 152.4 114.3 90)
+			(uuid "cc2eef92-4436-5010-a199-5c65879f8fca")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "BL_MCU" bidirectional
+			(at 187.96 137.16 0)
+			(uuid "5686cc94-252f-51ce-89bb-293e46872517")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(instances
+			(project "35H"
+				(path "/d4eeb998-5c25-4eb0-aacf-8385eca9814b"
+					(page "5")
+				)
+			)
+		)
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+)

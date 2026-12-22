@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "35H")(type "KiCad")(uri "${KIPRJMOD}/35H.pretty")(options "")(descr "35H photo landmarks, approximate dimensions"))
+)
