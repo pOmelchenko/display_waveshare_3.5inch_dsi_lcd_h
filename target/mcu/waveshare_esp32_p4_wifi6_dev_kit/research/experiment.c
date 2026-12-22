@@ -1,10 +1,13 @@
 #include <stdio.h>
+#include "esp_log.h"
 #include "esp_timer.h"
+#include "touch_bus.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "experiment.h"
+#include "diag.h"
 
-experiment_t lab = {.snapshots = true};
+experiment_t lab;
 static unsigned initial_errors, initial_underruns;
 static int64_t next_cycle;
 
@@ -17,7 +20,7 @@ static void fault(const char *reason)
     status();
 }
 
-static bool poll_touch(void)
+bool poll_touch(void)
 {
     if (!lab.online) {
         return false;
@@ -85,7 +88,9 @@ void enter_mode(display_mode_t mode)
     lab.entered = esp_timer_get_time();
     lab.entry_us = lab.entered - start;
     lab.mode = mode;
-    status();
+    if (!capturing) {
+        status();
+    }
 }
 
 void wake(void)
@@ -129,16 +134,31 @@ void wake(void)
     lab.touch_at = 0;
 }
 
+static bool probe_touch_bus(void)
+{
+    i2c_master_bus_handle_t bus = touch_bus_open();
+    if (!bus) {
+        return false;
+    }
+    const uint8_t probes[] = {0x2c, 0x2d, 0x45};
+    for (unsigned i = 0; i < sizeof(probes); i++) {
+        esp_err_t result = i2c_master_probe(bus, probes[i], 30);
+        ESP_LOGI("touch", "address 0x%02x %s", probes[i], esp_err_to_name(result));
+    }
+    return touch_init(bus);
+}
+
 void experiment_run(esp_lcd_panel_handle_t panel, void **frames, atomic_uint *dma, atomic_uint *vsync)
 {
     video_bind(panel, frames, dma, vsync);
-    lab.online = touch_init();
+    lab.online = probe_touch_bus();
     lab.activity = esp_timer_get_time();
-    if (!video_progress()) {
+    if (lab.mode == BASELINE && !video_progress()) {
         fault("initial video");
     }
     puts("35H experiment ready. Type help");
     status();
+    puts("READY");
     for (;;) {
         command_poll();
         bool press = poll_touch();

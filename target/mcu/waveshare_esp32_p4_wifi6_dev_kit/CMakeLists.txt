@@ -5,5 +5,5 @@ idf_build_set_property(MINIMAL_BUILD ON)
 project(ws35h_p4)
 
 if(WS35H_EXPERIMENT)
-    include(experiment.cmake)
+    include(research/experiment.cmake)
 endif()

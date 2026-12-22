@@ -9,6 +9,8 @@ sample_t icn_read_byte(unsigned reg)
     calls++;
     assert(reg <= 3 || (reg >= 8 && reg <= 0x14) || (reg >= 0x20 && reg <= 0x32) ||
            reg == 0x80 || reg == 0x81 || reg == 0x86 || reg == 0x8a);
+    icn_no_reply += trial == 0;
+    icn_read_errors += trial == 1;
     if (trial == 0) {
         return (sample_t){0, NO_REPLY};
     }

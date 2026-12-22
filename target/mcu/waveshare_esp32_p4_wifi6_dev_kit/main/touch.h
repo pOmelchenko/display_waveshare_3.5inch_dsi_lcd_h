@@ -15,7 +15,6 @@ typedef struct {
     unsigned io_errors, invalid, edges;
 } touch_state_t;
 
-bool touch_init(void);
 void touch_poll(touch_state_t *state);
 void touch_apply_report(touch_state_t *state, const uint8_t data[REPORT_BYTES]);
 
