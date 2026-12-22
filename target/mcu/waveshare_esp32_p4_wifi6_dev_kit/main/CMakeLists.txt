@@ -2,6 +2,7 @@ idf_component_register(SRCS "display_test.c" "motion.c" "touch.c" "touch_report.
                        PRIV_REQUIRES esp_lcd esp_hw_support esp_psram esp_mm hal
                                      esp_timer esp_driver_i2c)
 
+option(WS35H_EXPERIMENT "Enable the ESP-IDF v6.1.1 sleep experiment" OFF)
 option(WS35H_INTERACTIVE "Animate and poll GT911 on J3" OFF)
 set(WS35H_PROFILE "video_lp" CACHE STRING "35H comparison profile")
 set(profiles baseline horizontal_lp burst no_eotp candidate video_lp)
@@ -10,6 +11,19 @@ if(NOT WS35H_PROFILE IN_LIST profiles)
 endif()
 string(TOUPPER "${WS35H_PROFILE}" profile_id)
 target_compile_definitions(${COMPONENT_LIB} PRIVATE
-    WS35H_INTERACTIVE=$<BOOL:${WS35H_INTERACTIVE}>
+    WS35H_INTERACTIVE=$<OR:$<BOOL:${WS35H_INTERACTIVE}>,$<BOOL:${WS35H_EXPERIMENT}>>
     WS35H_PROFILE=WS35H_${profile_id}
     WS35H_NAME="${WS35H_PROFILE}")
+
+if(WS35H_EXPERIMENT)
+    if(NOT WS35H_PROFILE STREQUAL "video_lp")
+        message(FATAL_ERROR "The power experiment requires video_lp")
+    endif()
+    set(WS35H_DELAY_MS 0 CACHE STRING "Delay after PHY startup before first ICN6211 read")
+    if(NOT WS35H_DELAY_MS MATCHES "^(0|[1-9][0-9]*)$" OR WS35H_DELAY_MS GREATER 60000)
+        message(FATAL_ERROR "WS35H_DELAY_MS must be 0..60000")
+    endif()
+    target_sources(${COMPONENT_LIB} PRIVATE experiment.c snapshot.c icn6211.c phy.c video.c console.c diagnostics.c)
+    target_compile_definitions(${COMPONENT_LIB} PRIVATE WS35H_DELAY_MS=${WS35H_DELAY_MS})
+endif()
+target_compile_definitions(${COMPONENT_LIB} PRIVATE WS35H_EXPERIMENT=$<BOOL:${WS35H_EXPERIMENT}>)
