@@ -169,6 +169,69 @@ changes separately. Repeat the four-corner input test, record its duration
 and failures, and boot the original entry to confirm recovery. Leave #2
 open until the repeated trials and recovery are documented.
 
+## Colored bars with DSI off, 2026-12-18
+
+**One tap restored the login screen, but the panel failed the visual
+blanking check.** After the GDM Wayland greeter blanked, the operator
+saw broad vertical color bars in reflected light. The backlight appeared
+off. LED power was not measured. The
+[Q6A J10 record](https://github.com/pOmelchenko/radxa_dragon_q6a/blob/d33ce6d052220013ccf4aba8c253f9c6163c0243/docs/reference/validation/j10-wake-2026-12-18.md#visible-stripes-while-blanked)
+also describes these stripes. They appeared after video stopped. The
+flicker in [issue #2](https://github.com/pOmelchenko/display_waveshare_3.5inch_dsi_lcd_h/issues/2)
+occurred during active video.
+
+The 35H ran on Q6A J10 through AC005 with the 480 × 800 horizontal LP
+profile and kernel `7.0.11-7-qcom`. The installed HLP module matched the
+[recorded hash](#hardware-record-2026-12-17). The boot type was unknown.
+The board's [J10 service](https://github.com/pOmelchenko/radxa_dragon_q6a/tree/9fa45c6934e4516ea8740f3ef4780ab1b547bfa1/tools/target/linux/j10-wake)
+was armed and Goodix polling was set to 17 ms. Use only one wake service.
+
+### Host state and recovery
+
+At 10:51:24 and 10:54:59 UTC, DRM reported `Off` and `disabled`. The DSI
+host's active time stayed at 312851 ms while suspended time increased
+from 2928496 to 3143323 ms. This argues against repeated host wakeups.
+A separate check found the 7 nm DSI PHY `suspended`.
+
+At 11:01 UTC a test on a spare virtual console used a solid XRGB8888
+buffer in the same HLP mode. A green marker preceded 15 s of black video,
+26 s with the CRTC disabled, 5 s of gray video and another 26 s disabled.
+Both disabled intervals had no framebuffer or active mode.
+The host stayed suspended with active time fixed at 357975 ms and
+363035 ms respectively. The test restored the original console buffer
+and timing, then returned to GDM. Visual observation was incomplete,
+so this run cannot establish what the panel showed during each interval.
+
+On the next GDM blank a single tap changed the bars to black, then
+restored the login screen. The J10 service sampled DSI on and GDM active
+at +0.20 s with zero restarts. The backlight transition was not timed.
+Single-byte current-address reads on I²C13 (`i2ctransfer -y 13 r1@0x2c`
+and `r1@0x2d`) found no device at either address before or after the tap.
+These reads cannot exclude a private control bus on the module.
+
+### Panel power and a possible source of the bars
+
+The [HLP driver](../../../target/sbc/radxa_dragon_q6a/panel-ws35h-hlp.c)
+enables the 3.3 V rail at probe and sends no display-off sequence.
+The [overlay](../../../target/sbc/radxa_dragon_q6a/q6a-waveshare-35h-hlp.dts)
+connects both GT911 supplies to the same rail. It remained enabled with
+three consumers. Switching GPIO80 off would also stop touch. The
+[35H FAQ](https://www.waveshare.com/wiki/3.5inch_DSI_LCD_%28H%29#FAQ)
+lists backlight adjustment as unsupported.
+
+On a separate ESP32-P4 rig, the [Stage B capture](https://github.com/pOmelchenko/display_waveshare_3.5inch_dsi_lcd_h/blob/4df88afaacf2cd98affa82916e772a2b174098e4/docs/research/power-management/ICN6211_STAGE_B.md#the-local-write-that-enables-bist)
+showed a local I²C write of `0x49` to ICN6211 register `0x2a` after video
+stopped. The [Linux bridge driver](https://github.com/torvalds/linux/blob/master/drivers/gpu/drm/bridge/chipone-icn6211.c#L52-L57)
+defines bit 3 as the built-in self-test (BIST) generator enable. The same
+register controls sync and DE polarity. Avoid blind writes. BIST could
+explain the Q6A bars. The Q6A tests did not establish the register
+value, the trigger or which device selected the pattern.
+
+For the next check, let GDM blank the screen several times without
+polling the bridge. Inspect the panel in reflected light throughout each
+blank, including the first. Record the pattern, backlight and host state
+separately. Verify that one tap restores a stable image each time.
+
 ## Earlier modes and bridge diagnostics
 
 The original 33.6 MHz trials share a separate module and overlay. Select
