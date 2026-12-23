@@ -3,7 +3,9 @@
 Open [35H.kicad_pro](35H.kicad_pro) in KiCad 10. From the same project
 manager, open both the [schematic](35H.kicad_sch) and the [board](35H.kicad_pcb).
 This is a photo-based reconstruction of the controller side of one module.
-See the [measurement log](MEASUREMENTS.md) for what has been verified.
+[Verified paths](MEASUREMENTS.md#measured-paths-and-component-identification) ·
+[Unresolved measurements](MEASUREMENTS.md#unresolved-measurements) ·
+[Reconstruction #16](https://github.com/pOmelchenko/display_waveshare_3.5inch_dsi_lcd_h/issues/16)
 Do not use the project for fabrication.
 
 ## Find a component on the photo
@@ -46,7 +48,8 @@ the project. The other symbols and footprints use the KiCad libraries.
 ## Bench maps and checks
 
 Open the [trace map](traces.html) and [probe map](measurements.html)
-locally with [35H.jpg](35H.jpg) in the same directory.
+locally with [35H.jpg](35H.jpg) in the same directory. Follow the
+[unpowered measurement procedure](MEASUREMENTS.md#offline-bench-maps).
 [RGB.csv](RGB.csv) lists visible endpoints.
 
 Run from this directory with KiCad CLI 10 and Python 3.
