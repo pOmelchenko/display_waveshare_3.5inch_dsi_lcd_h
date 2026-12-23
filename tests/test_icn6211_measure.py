@@ -11,38 +11,43 @@ import analyze
 import measure
 
 
-def dump(transient):
-    # Parse the historical bench bytes directly, including the high nibbles.
-    text = (ROOT / "docs/research/power-management/POWER.md").read_text()
-    start = ("08  00 00 00 00" if transient else "39685271 before-ulps")
-    block = text[text.index(start):].split("### Exit")[0].split("8a  00")[0]
-    values = {0: 0xc1, 1: 0x62, 2: 0x11, 3: 0xff}
-    for line in block.splitlines():
-        if line.startswith(("08  ", "20  ", "86  ")):
-            addr, *data = bytes.fromhex(line)
-            values.update((addr + i, value) for i, value in enumerate(data))
-    return [{"address": a, "value": v, "status": "ok"} for a, v in values.items()]
+def dump(name):
+    """Expand the successful reads in a 35H dump, indexed by hex start address."""
+    path = ROOT / "tests/fixtures/icn6211" / f"{name}.json"
+    blocks = json.loads(path.read_text(encoding="utf-8"))
+    return [{"address": int(start, 16) + i, "value": byte, "status": "ok"}
+            for start, data in blocks.items() for i, byte in enumerate(bytes.fromhex(data))]
 
 
 class TraceTests(unittest.TestCase):
     def test_reference(self):
-        for transient, expected in [(False, (480, 800, 1, 20, 10, 140, 42)),
-                                    (True, (1024, 600, 4, 84, 100, 56, 20))]:
-            decoded = analyze.decode(dump(transient))
-            self.assertEqual(decoded["id"], "c16211")
-            self.assertEqual(tuple(decoded[k] for k in ("width", "height", "lanes", "hfp",
-                                                         "hsa", "hbp", "vbp")), expected)
-            self.assertIn("CONFIG_1024X600" if transient else "CONFIG_480X800", decoded["flags"])
-            self.assertEqual("CONFIG_INCOMPLETE" in decoded["flags"], transient)
-            self.assertIn("BIST_DISABLED", decoded["flags"])
+        addresses = [*range(4), *range(0x08, 0x15), *range(0x20, 0x33), 0x80, 0x81, 0x86, 0x8a]
+        for name, expected in [
+            ("configured", (480, 800, 1, 20, 10, 140, 4, 4, 42)),
+            ("transient", (1024, 600, 4, 84, 100, 56, 4, 4, 20)),
+            ("bist", (480, 800, 1, 20, 10, 140, 4, 4, 42)),
+        ]:
+            with self.subTest(dump=name):
+                rows = dump(name)
+                self.assertEqual(sorted(r["address"] for r in rows), addresses)
+                decoded = analyze.decode(rows, len(addresses))
+                self.assertEqual((decoded["id"], decoded["version"]), ("c16211", 0xff))
+                keys = ("width", "height", "lanes", "hfp", "hsa", "hbp", "vfp", "vsa", "vbp")
+                self.assertEqual(tuple(decoded[k] for k in keys), expected)
+                self.assertIn(f"CONFIG_{expected[0]}X{expected[1]}", decoded["flags"])
+                self.assertEqual("CONFIG_INCOMPLETE" in decoded["flags"], name == "transient")
+                self.assertIn("BIST_COLOR_BARS" if name == "bist" else "BIST_DISABLED",
+                              decoded["flags"])
+                self.assertEqual(decoded["bist_mode"], 4 if name == "bist" else 0)
+                self.assertEqual((decoded["h"], decoded["v"], decoded["de"]), (0, 0, 1))
 
     def test_guards_and_partial(self):
-        spliced = dump(True)
+        spliced = dump("transient")
         for row in spliced:
             if row["address"] == 0x20:
                 row["value"] = 0xe0
         self.assertIn("INCONSISTENT_SAMPLE", analyze.decode(spliced)["flags"])
-        rows = dump(False)
+        rows = dump("configured")
         self.assertIn("INCONSISTENT_SAMPLE", analyze.decode(rows + [dict(rows[0], value=0)])["flags"])
         for row in rows:
             if row["address"] == 0x86:
