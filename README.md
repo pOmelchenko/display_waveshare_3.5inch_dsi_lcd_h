@@ -1,60 +1,28 @@
 # Waveshare 3.5inch DSI LCD (H)
 
-## Radxa Dragon Q6A
+Bring-up and diagnostics for the **35H, SKU 33087**. The module uses an
+ICN6211 DSI-to-RGB bridge and a GT911 touch controller. The tested video
+mode is 480 × 800 RGB888 at 60 Hz on one DSI lane.
 
-The [Radxa Dragon Q6A guide](docs/guides/sbc/radxa_dragon_q6a.md)
-covers the J10 adapter, installation, recovery and hardware checks for
-Waveshare SKU 33087 and its Goodix GT911 touchscreen.
+## Start with your host
 
-On Q6A the recommended trial now uses 480 × 800 at 60 Hz with a 33.15 MHz
-pixel clock and low-power intervals in both horizontal porches. The previous
-picture / stripes / black cycle did not recur in the recorded warm-start
-sample. Cold-start repeatability remains open in
-[#2](https://github.com/pOmelchenko/display_waveshare_3.5inch_dsi_lcd_h/issues/2).
+| Guide | Working configuration on the tested fixture | Still to verify |
+| --- | --- | --- |
+| [Radxa Dragon Q6A](docs/guides/sbc/radxa_dragon_q6a.md) | J10 via AC005, 33.15 MHz horizontal LP. A tap restored the GDM login screen. | [Cold start, repeated wake and rollback](https://github.com/pOmelchenko/display_waveshare_3.5inch_dsi_lcd_h/issues/2) |
+| [BTT Pi 2 / CB2](docs/guides/sbc/btt_pi_2.md) | Armbian DSI console after reboot. Linux detected GT911. | [Packaged install, cold start and physical touch](https://github.com/pOmelchenko/display_waveshare_3.5inch_dsi_lcd_h/issues/6) |
+| [ESP32-P4](target/mcu/waveshare_esp32_p4_wifi6_dev_kit/README.md) | J3, `video_lp`. Steady cross, motion and five simultaneous contacts. | [Remaining profile comparisons](https://github.com/pOmelchenko/display_waveshare_3.5inch_dsi_lcd_h/issues/4) |
 
-Copy the [Q6A package](target/sbc/radxa_dragon_q6a/) to the board and run
-`sudo python3 install.py` from that directory. Select **Waveshare 35H
-(33.15 MHz, burst, HFP/HBP LP)** in embloader. The original boot entry
-remains available. The installer leaves the current boot selection unchanged.
+Check the [connector and supply](docs/reference/hardware.md) before connecting
+the flex. The [examples](target/mcu/waveshare_esp32_p4_wifi6_dev_kit/examples/README.md)
+support ESP-IDF v5.5.4 and v6.1.1. The [video timing table](docs/reference/timings.md) explains how
+the same geometry maps to the three hosts.
 
-After booting the 35H profile, see [tap to wake at the GDM login screen](docs/guides/sbc/radxa_dragon_q6a.md#tap-to-wake-at-gdm).
+## Bench work
 
-[Original board work](https://github.com/pOmelchenko/radxa_dragon_q6a/pull/2)
+- [KiCad project](kicad/README.md) · [Continuity measurements](kicad/MEASUREMENTS.md) · [Schematic reconstruction #16](https://github.com/pOmelchenko/display_waveshare_3.5inch_dsi_lcd_h/issues/16)
+- [Power and touch wake](docs/research/power-management/README.md) · [ICN6211 register reference](docs/reference/icn6211.md)
+- [ESP32-P4 research firmware](target/mcu/waveshare_esp32_p4_wifi6_dev_kit/research/README.md) for ESP-IDF v6.1.1, controlled frame stops and read-only bridge diagnostics.
 
-## ESP32-P4 examples
-
-The [ESP32-P4 project](target/mcu/waveshare_esp32_p4_wifi6_dev_kit/README.md)
-builds a [static cross and an animated GT911 demo](target/mcu/waveshare_esp32_p4_wifi6_dev_kit/examples/README.md)
-on ESP-IDF v5.5.4 and v6.1.1.
-
-## Display power research
-
-The [35H power investigation](docs/research/power-management/README.md)
-tracks color bars after video stops, bridge configuration and touch wake
-across hosts. The [ESP32-P4 bench firmware](target/mcu/waveshare_esp32_p4_wifi6_dev_kit/research/README.md)
-is a separate v6.1.1 build. A repeatable LCD standby sequence with
-touch active remains open.
-
-The [Stage B report](docs/research/power-management/ICN6211_STAGE_B.md)
-compares 31 scope captures. The [KiCad project](kicad/) links the seven
-schematic sheets to the board photograph. The [measurement log](kicad/MEASUREMENTS.md)
-separates measured connections from routes inferred from the photo.
-
-## Qualification issues
-
-- Flicker and cold-start stability · [#2](https://github.com/pOmelchenko/display_waveshare_3.5inch_dsi_lcd_h/issues/2)
-- [ESP32-P4 display test and DSI profiles](target/mcu/waveshare_esp32_p4_wifi6_dev_kit/README.md) · [#4](https://github.com/pOmelchenko/display_waveshare_3.5inch_dsi_lcd_h/issues/4)
-- [35H sleep, ICN6211 readback and GT911 wake](docs/research/power-management/POWER.md) · [#9](https://github.com/pOmelchenko/display_waveshare_3.5inch_dsi_lcd_h/issues/9)
-- [ICN6211 reinitialization on ESP32-P4](docs/research/power-management/ICN6211_REINITIALIZATION.md) · [#11](https://github.com/pOmelchenko/display_waveshare_3.5inch_dsi_lcd_h/issues/11)
-- [35H local I²C, BIST and EN measurements](docs/research/power-management/ICN6211_STAGE_B.md) · [#9](https://github.com/pOmelchenko/display_waveshare_3.5inch_dsi_lcd_h/issues/9)
-- [BTT Pi 2 console and GT911](docs/guides/sbc/btt_pi_2.md) · [#6](https://github.com/pOmelchenko/display_waveshare_3.5inch_dsi_lcd_h/issues/6)
-
-Check the linked issues for scope, prerequisites and current decisions.
-Only the documented test configuration carries a hardware result.
-
-## BTT Pi 2
-
-The [BTT Pi 2 guide](docs/guides/sbc/btt_pi_2.md) covers the universal
-DSI socket, CB2 Armbian overlay and recovery. The 35H displayed a stable
-console after reboot. Linux detected the GT911 on I²C2. Physical touch
-and cold-start checks remain open.
+**Standby remains open.** With video stopped, the backlight can go out
+while color bars remain visible in reflected light. Check this separately
+from flicker during active video.

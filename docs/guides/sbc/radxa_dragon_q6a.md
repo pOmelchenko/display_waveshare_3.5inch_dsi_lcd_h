@@ -12,17 +12,8 @@ Power the board off and disconnect power before changing the FPC. Use
 J10 (39 contacts, 0.3 mm pitch) through the adapter to the 15-pin Raspberry
 Pi DISPLAY connector. The Q6A's own 15-pin connectors are camera ports.
 Check contact orientation, numbering and continuity before applying power.
-The table gives the required connections from the Q6A V1.21 schematic.
-An independent continuity check of the actual AC005 is still outstanding.
-
-| Waveshare pin | Signal | Q6A J10 |
-| --- | --- | --- |
-| 1, 4, 7, 10, 13 | GND | Common ground, e.g. 6, 9, 12, 15, 28 |
-| 2, 3 | D1−, D1+ | 10, 11 (unused by this one-lane profile) |
-| 5, 6 | CLK−, CLK+ | 13, 14 |
-| 8, 9 | D0−, D0+ | 7, 8 |
-| 11, 12 | SCL, SDA | 27, 26 (TP_SCL, TP_SDA, 3.3 V side of U8) |
-| 14, 15 | 3.3 V | e.g. 30 and 31, both VCC_3V3_LCD |
+Use the [J10 to J1 pin table](../../reference/hardware.md#host-connection).
+The AC005 wiring still needs an independent continuity check.
 
 GPIO80 switches panel power through U14. Waveshare specifies 180 mA at
 3.3 V. Leave J10's 1.8 V and LED± contacts disconnected. The 15-pin link
@@ -35,7 +26,7 @@ Use evtest once the driver owns the controller.
 
 Keep a working SSH or serial console available. From the repository root,
 set `sbc` to the board's SSH destination and copy the complete
-[Q6A package](../../../target/sbc/radxa_dragon_q6a/).
+[Q6A package](../../../target/sbc/radxa_dragon_q6a/README.md).
 
 ```sh
 sbc=radxa@radxa-dragon-q6a.local
@@ -79,11 +70,9 @@ While awake expect `connected`, `480x800`, `enabled`, `On`, a log reporting
 and a polling interval of 17 ms. Check press, position and release in all
 four corners. Install the `evtest` package if needed.
 
-The horizontal totals are 480 + 20 + 10 + 140 = 650 pixels. The vertical
-totals are 800 + 4 + 4 + 42 = 850 lines. This gives 60 Hz. Keep the clock
-lane continuous. On this MSM host the `VIDEO_NO_HFP` and `VIDEO_NO_HBP`
-flags select low-power intervals in the front and back porches. HSA is
-unchanged. The module uses burst video without HSE or EoTp and sends no
+Use [the 33.15 MHz timing](../../reference/timings.md#host-settings).
+On MSM, `VIDEO_NO_HFP` and `VIDEO_NO_HBP` select horizontal LP.
+Keep HSA unchanged and the clock continuous. The module sends no
 panel-specific DCS initialization.
 
 ## Tap to wake at GDM
@@ -109,39 +98,23 @@ greeter. On a tap it rechecks the active session, requests Mutter display
 power as the GDM user and checks DPMS, connector and DSI runtime state.
 
 Let the login screen blank naturally. Wait for `Armed` in `StatusText`,
-tap once, and repeat the status command. Expect `GT911 tap: DPMS Off ->
-On, DSI enabled and active` and a visible login screen. To stop the
-service run `sudo systemctl disable --now q6a-35h-touch-wake.service`.
+tap once, and repeat the status command. Expect
+`GT911 tap: DPMS Off -> On, DSI enabled and active` and a visible login
+screen. To stop the service run `sudo systemctl disable --now q6a-35h-touch-wake.service`.
 The TFT50 service can start again when booting its original profile.
 
-On 2026-12-17 one physical tap restored the visible login screen on the
-running 7.0.11-7 fixture. The unit reported the transition above, zero
-restarts and autostart enabled. That deployment reused the GDM functions
-from the [TFT50 helper](https://github.com/pOmelchenko/display_btt_pi_tft50/blob/cddc4c79299c8f20ba54a07862932d057f1f7eed/target/sbc/radxa_dragon_q6a/greeter-touch-wake.py).
-This package includes those functions directly. The standalone helper
-passed simulated input tests and device discovery on the board. Repeat
-the physical test after installation and again after reboot to verify
-startup and subsequent blank/wake cycles.
+**Run only one wake service.** The physical test on 7.0.11-7 used
+functions from the [TFT50 helper](https://github.com/pOmelchenko/display_btt_pi_tft50/blob/cddc4c79299c8f20ba54a07862932d057f1f7eed/target/sbc/radxa_dragon_q6a/greeter-touch-wake.py).
+The standalone helper passed simulated input and on-board discovery.
+Repeat the tap test after installing it and again after reboot.
 
 ## Hardware record, 2026-12-17
 
-The same AC005 previously worked with a BTT Pi TFT50. Two 35H units showed
-the picture / color bars / black cycle on Q6A. The failure persisted at
-33.15 MHz in burst mode with HSE and EoTp off. Increasing the pixel clock
-to 37.95 MHz alone also left the test circle blinking. A 38 MHz attempt
-failed at clock enable with `-22` despite passing DRM TEST_ONLY. Exclude
-that run from visual comparisons.
-
-After a warm reboot with HFP/HBP LP enabled, the operator saw the login
-screen. In a 41.9 s exported slow-motion clip all 1,257 frames retained
-the image without the earlier dropouts or colored bars. A small periodic
-brightness variation remained in the recording. The export does not
-establish a physical backlight frequency or a 41.9 s real-time interval.
-
-On a separate VT, 480 page flips per phase measured 59.998, 59.927 and
-59.998 fps at 33.15, 37.95 and 33.15 MHz respectively, with zero measured
-gaps. The original timing and framebuffer were restored. Scanout timing
-and visible panel stability are separate observations.
+| Check | Result and limit |
+| --- | --- |
+| HFP/HBP LP, warm reboot | Login screen visible. All 1,257 exported slow-motion frames retained the image with slight brightness variation. The clip's 41.9 s duration cannot establish elapsed wall time or backlight frequency. |
+| Separate VT, 480 flips per phase | 59.998 / 59.927 / 59.998 fps at 33.15 / 37.95 / 33.15 MHz, no measured gaps. Scanout counters alone miss visible flicker. |
+| Kernel and installer | Both variants built for `6.18.2-3-qcom`. Only `7.0.11-7-qcom` has physical HLP evidence. Repeated installation on a copied DTB preserved three cameras and resolved both DSI endpoints on lane 0. Physical install and rollback remain open. |
 
 The source was adapted from the [original display package](https://github.com/pOmelchenko/display_waveshare_3.5inch_dsi_lcd_h/tree/434a29036e07325eb012b0263b774350797f4680).
 The packaged module rebuilt on Q6A for 7.0.11-7 and the compiled overlay
@@ -153,95 +126,45 @@ matched the tested files byte for byte. SHA-256 values follow.
 | panel-ws35h-hlp.ko | `230baf04563445e58d5580f97e688a4268a5619eeec1be8a2d83d61a3497f992` |
 | q6a-waveshare-35h-hlp.dtbo | `66333454ed601c7fd93c3304d8357ff7762c05165f75f9d23ca6c8090381be12` |
 
-Both module variants also built for `6.18.2-3-qcom`. Only 7.0.11-7 has
-physical HLP evidence. Isolated installation and repeat installation used
-a copy of its DTB with AR0234 on CAM2, AR0234 on CAM3 at 100 kHz and IMX296
-on CAM1. Both DSI endpoints resolved to each other on lane 0 after merging.
-The package installer has not undergone a fresh full boot and rollback trial.
-
-For the next run record the exact board and panel revisions, cable
-orientation, source commit, kernel and boot entry. For a cold start,
-shut down Linux and remove power from both board and panel before
-powering them back on. For a warm restart, reboot with power connected.
-After each start, observe the same static pattern for at least 60 seconds
-of wall time. Count blank frames, stripes and brightness
-changes separately. Repeat the four-corner input test, record its duration
-and failures, and boot the original entry to confirm recovery. Leave #2
-open until the repeated trials and recovery are documented.
+For [#2](https://github.com/pOmelchenko/display_waveshare_3.5inch_dsi_lcd_h/issues/2), record revisions, FPC orientation, source,
+kernel and entry. Compare a warm reboot with a full board and panel
+power cycle. Observe a fixed pattern for at least 60 s of wall time
+each. Count blank frames, stripes and brightness changes separately,
+test all four corners and confirm recovery via the original entry.
 
 ## Colored bars with DSI off, 2026-12-18
 
-**One tap restored the login screen, but the panel failed the visual
-blanking check.** After the GDM Wayland greeter blanked, the operator
-saw broad vertical color bars in reflected light. The backlight appeared
-off. LED power was not measured. The
-[Q6A J10 record](https://github.com/pOmelchenko/radxa_dragon_q6a/blob/d33ce6d052220013ccf4aba8c253f9c6163c0243/docs/reference/validation/j10-wake-2026-12-18.md#visible-stripes-while-blanked)
-also describes these stripes. They appeared after video stopped. The
-flicker in [issue #2](https://github.com/pOmelchenko/display_waveshare_3.5inch_dsi_lcd_h/issues/2)
-occurred during active video.
+The [J10 validation](https://github.com/pOmelchenko/radxa_dragon_q6a/blob/d33ce6d052220013ccf4aba8c253f9c6163c0243/docs/reference/validation/j10-wake-2026-12-18.md#visible-stripes-while-blanked)
+found unlit bars in reflected light after GDM blanked. This differs
+from flicker during active scanout. The [J10 service](https://github.com/pOmelchenko/radxa_dragon_q6a/tree/9fa45c6934e4516ea8740f3ef4780ab1b547bfa1/tools/target/linux/j10-wake)
+was armed with Goodix polling at 17 ms. Boot type was unknown.
 
-The 35H ran on Q6A J10 through AC005 with the 480 × 800 horizontal LP
-profile and kernel `7.0.11-7-qcom`. The installed HLP module matched the
-[recorded hash](#hardware-record-2026-12-17). The boot type was unknown.
-The board's [J10 service](https://github.com/pOmelchenko/radxa_dragon_q6a/tree/9fa45c6934e4516ea8740f3ef4780ab1b547bfa1/tools/target/linux/j10-wake)
-was armed and Goodix polling was set to 17 ms. Use only one wake service.
+- DRM reported `Off` and `disabled`. DSI active time stayed at 312851 ms
+  while suspended time increased by 214827 ms. A separate PHY check
+  reported `suspended`. Two 26 s CRTC-off controls also left the host
+  suspended, with incomplete optical coverage.
+- One tap restored GDM. The service sampled active DSI and GDM at
+  +0.20 s. Backlight power and timing were unmeasured. I²C13 saw no
+  response at `0x2c` or `0x2d` before or after the tap.
+- The [HLP driver](../../../target/sbc/radxa_dragon_q6a/panel-ws35h-hlp.c)
+  enables 3.3 V at probe and sends no display-off sequence.
+  Both GT911 supplies share that [rail](../../../target/sbc/radxa_dragon_q6a/q6a-waveshare-35h-hlp.dts).
+  Switching GPIO80 off would remove touch power too.
 
-### Host state and recovery
-
-At 10:51:24 and 10:54:59 UTC, DRM reported `Off` and `disabled`. The DSI
-host's active time stayed at 312851 ms while suspended time increased
-from 2928496 to 3143323 ms. This argues against repeated host wakeups.
-A separate check found the 7 nm DSI PHY `suspended`.
-
-At 11:01 UTC a test on a spare virtual console used a solid XRGB8888
-buffer in the same HLP mode. A green marker preceded 15 s of black video,
-26 s with the CRTC disabled, 5 s of gray video and another 26 s disabled.
-Both disabled intervals had no framebuffer or active mode.
-The host stayed suspended with active time fixed at 357975 ms and
-363035 ms respectively. The test restored the original console buffer
-and timing, then returned to GDM. Visual observation was incomplete,
-so this run cannot establish what the panel showed during each interval.
-
-On the next GDM blank a single tap changed the bars to black, then
-restored the login screen. The J10 service sampled DSI on and GDM active
-at +0.20 s with zero restarts. The backlight transition was not timed.
-Single-byte current-address reads on I²C13 (`i2ctransfer -y 13 r1@0x2c`
-and `r1@0x2d`) found no device at either address before or after the tap.
-These reads cannot exclude a private control bus on the module.
-
-### Panel power and a possible source of the bars
-
-The [HLP driver](../../../target/sbc/radxa_dragon_q6a/panel-ws35h-hlp.c)
-enables the 3.3 V rail at probe and sends no display-off sequence.
-The [overlay](../../../target/sbc/radxa_dragon_q6a/q6a-waveshare-35h-hlp.dts)
-connects both GT911 supplies to the same rail. It remained enabled with
-three consumers. Switching GPIO80 off would also stop touch. The
-[35H FAQ](https://www.waveshare.com/wiki/3.5inch_DSI_LCD_%28H%29#FAQ)
-lists backlight adjustment as unsupported.
-
-On a separate ESP32-P4 rig, the [Stage B capture](https://github.com/pOmelchenko/display_waveshare_3.5inch_dsi_lcd_h/blob/4df88afaacf2cd98affa82916e772a2b174098e4/docs/research/power-management/ICN6211_STAGE_B.md#the-local-write-that-enables-bist)
-showed a local I²C write of `0x49` to ICN6211 register `0x2a` after video
-stopped. The [Linux bridge driver](https://github.com/torvalds/linux/blob/master/drivers/gpu/drm/bridge/chipone-icn6211.c#L52-L57)
-defines bit 3 as the built-in self-test (BIST) generator enable. The same
-register controls sync and DE polarity. Avoid blind writes. BIST could
-explain the Q6A bars. The Q6A tests did not establish the register
-value, the trigger or which device selected the pattern.
-
-For the next check, let GDM blank the screen several times without
-polling the bridge. Inspect the panel in reflected light throughout each
-blank, including the first. Record the pattern, backlight and host state
-separately. Verify that one tap restores a stable image each time.
+The [local BIST write](../../research/power-management/ICN6211_STAGE_B.md#the-local-write-that-enables-bist)
+was measured on ESP32-P4. Q6A bridge state remains unverified. For
+[#9](https://github.com/pOmelchenko/display_waveshare_3.5inch_dsi_lcd_h/issues/9), repeat blank and wake without bridge polling.
+Inspect the image under side light and record backlight, touch and host
+state independently on every cycle.
 
 ## Earlier modes and bridge diagnostics
 
 The original 33.6 MHz trials share a separate module and overlay. Select
 `--sync-event` for **(auto)**, `--sync-pulse` for **(sync-pulse)** or
 `--burst` for **(burst)**. The latter two include HSE. All three flickered.
-The sync-pulse failure also appeared on a text console. The pixel and byte
-clocks were 33.6 and 100.8 MHz. A 15 s sample had zero underruns and frame
-timeouts. Two 8 s encoder CRC samples on CRTC 0 each had 478 frames with
-constant CRC per text pattern (`0x6dae8bb1`, `0x98f98508`). HDMI also
-worked at 3840 × 2160 at 30 Hz during DSI flicker.
+Increasing the pixel clock alone to 37.95 MHz still left visible flicker.
+38 MHz failed clock enable with `-22` despite passing DRM TEST_ONLY.
+See [comparison data](https://github.com/pOmelchenko/display_waveshare_3.5inch_dsi_lcd_h/blob/bb0349dba63676b358e0a61da60664e8ab11cce4/docs/guides/sbc/radxa_dragon_q6a.md#earlier-modes-and-bridge-diagnostics).
 
 The [optional probe](../../../target/sbc/radxa_dragon_q6a/bridge-probe/)
 targets only the legacy `waveshare,35h-dsi` driver. The board markings
@@ -256,6 +179,7 @@ the original flicker.
 
 ## References
 
+- [Original Q6A board integration](https://github.com/pOmelchenko/radxa_dragon_q6a/pull/2)
 - [Earlier wiring, measurements, vendor provenance and kernel links](https://github.com/pOmelchenko/display_waveshare_3.5inch_dsi_lcd_h/blob/434a29036e07325eb012b0263b774350797f4680/docs/guides/sbc/radxa_dragon_q6a.md)
 - [Radxa AC005](https://radxa.com/products/accessories/fpc-cable-ac005/) and [Q6A V1.21 schematic, sheets 6 and 31](https://github.com/pOmelchenko/radxa_dragon_q6a/blob/025dce5f15c1bcffed1d3b4cfa24ce6f895c3146/docs/vendor/radxa-q6a-schematic-v1.21.pdf)
 - [Waveshare 35H](https://www.waveshare.com/wiki/3.5inch_DSI_LCD_%28H%29) and [vendor overlay](https://files.waveshare.com/wiki/common/Waveshare_35DSI.dtbo), SHA-256 `ae09deaccceb80ced72519977fedc6d7becbd548a3043538c147ad40633b4611`
