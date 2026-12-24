@@ -37,35 +37,14 @@ running and do not load the research console or issue bridge reads.
 
 ## DSI profiles
 
-[Issue #4](https://github.com/pOmelchenko/display_waveshare_3.5inch_dsi_lcd_h/issues/4)
-tracks visible flicker on this board. Every profile uses 480 × 800 RGB888,
-VC0, one data lane (D0), continuous HS clock, no frame ACK and internal
-LDO3 at 2.5 V for the MIPI PHY. The examples send no panel DCS commands
-and leave the backlight alone. To compare profiles, keep the same SDK
-and set `-DWS35H_PROFILE` in a fresh directory, for example
+Compare the [six profile settings and porch values](../../../docs/reference/timings.md#esp32-p4-comparison-profiles)
+under the same SDK, using a fresh build directory per profile.
+[Issue #4](https://github.com/pOmelchenko/display_waveshare_3.5inch_dsi_lcd_h/issues/4) tracks visible flicker.
+The examples leave the backlight alone and send no panel DCS commands.
 
 ```sh
 idf.py -B build-baseline -DWS35H_PROFILE=baseline build
 ```
-
-| Profile | LP in HFP and HBP | Video mode | HS TX EoTp | Pixel clock | Nominal D0 rate |
-| --- | --- | --- | --- | --- | --- |
-| `baseline` | Off | Non-burst sync events | On | 33.60 MHz | 806.4 Mbit/s |
-| `horizontal_lp` | Allowed | Non-burst sync events | On | 33.60 MHz | 806.4 Mbit/s |
-| `burst` | Allowed | Burst with sync pulses | On | 33.60 MHz | 806.4 Mbit/s |
-| `no_eotp` | Allowed | Burst with sync pulses | Off | 33.60 MHz | 806.4 Mbit/s |
-| `candidate` | Allowed | Burst with sync pulses | Off | 33.15 MHz | 795.6 Mbit/s |
-| `video_lp` | Allowed | Burst with sync pulses | Off | 33.15 MHz | 795.6 Mbit/s |
-
-Only `video_lp` also permits low-power transitions in VSA, VBP, VFP and
-VACT. The name `candidate` is retained to identify the horizontal-only
-33.15 MHz comparison in the original UART records.
-
-Porches are listed as front porch / sync width / back porch.
-At 33.60 MHz, H = 48/32/80 and V = 3/10/62 give 640 × 875 total.
-At 33.15 MHz, H = 20/10/140 and V = 4/4/42 give 650 × 850 total.
-Both target 60 Hz. DPI and the D-PHY share an APLL reference with 24
-bits per pixel on D0.
 
 [ESP-IDF DPI setup](https://github.com/espressif/esp-idf/blob/v5.5.4/components/esp_lcd/dsi/esp_lcd_panel_dpi.c#L280-L296)
 sets several low-power controls together. The test starts with
@@ -92,13 +71,10 @@ table remained in place. Each run started with a board reset.
 | `video_lp` after RESET | 55 s, same mode and counts | UART only. |
 | Interactive `video_lp` | GT911 at 0x5d, all four corner regions reached | Smooth animation, finger tracking and five simultaneous rings. |
 
-The first single-contact test discarded 11 samples near the edge. The
-multi-contact version accepts the inclusive endpoints. In its first
-119,999,924 µs it recorded 7,200 bridge VSYNCs, 7,200 DMA completions and
-7,200 buffer submissions. No underruns appeared in the UART log.
-The controller reported a peak of five contacts,
-52 press/release pairs and 11 endpoint samples with zero I²C or report
-errors. The interactive image SHA-256 was
+The multi-contact test accepted inclusive endpoints. In 119,999,924 µs
+it recorded 7,200 VSYNCs, DMA completions and submissions each, 52
+press/release pairs and 11 endpoint samples. No underruns, I²C or report
+errors were logged. Interactive image SHA-256
 `b05f164d197fabf172a793a0c5cd803ab181c550c1e060a32ff488a23c4ac195`.
 
 These are host-side rates and separate visual observations. The tests did
@@ -106,47 +82,25 @@ not isolate which vertical LP bit matters, measure optical refresh or
 cover a cold power cycle. The four 33.6 MHz profiles were build-tested
 only in this session.
 
-After testing, the original application bytes were restored over
-0x10000–0x4bfff. The device digest matched the private backup over
-0x00000–0x10ffff, including the bootloader, partition table, settings
-and entire factory slot. UART confirmed the original application and
-network service startup. No phone or sensor was attached for this check.
+## Resource requirements
 
-## Reuse in a USB or Ethernet gateway
-
-- Start with the `video_lp` settings in [profile.h](main/profile.h) and
-  the order of operations in [display.c](main/display.c).
-  Keep the DPI and D-PHY clocks on the same APLL. Check its availability
-  before configuring other peripherals. The test owns LDO3, the APLL and
-  DSI host 0 for its lifetime. Verify the low-level APIs against the
-  application's ESP-IDF version. The board test used v6.1.1 and the
-  pre-existing gateway image reported v6.0.2.
-- Enable PSRAM first. One RGB888 buffer consumes 1,152,000 bytes. The
-  motion test uses 3,456,000 bytes for three buffers. Active pixels alone
-  require 69,120,000 bytes/s of display reads at 60 Hz. Budget additional
-  traffic for rendering, cache writeback, Ethernet and USB DMA.
-- Reuse the board's I²C bus if one exists. Poll in a task and keep the
-  frame callback short. The example uses its own task notification and
-  [touch_report.c](main/touch_report.c) decodes contact IDs independently
-  of the I²C driver. Keep display work off the packet forwarding path.
-- Compare forwarding with the display disabled and enabled under the
-  same sustained sensor traffic. Record packet loss, queue high-water
-  marks, frame timings, underruns, touch responsiveness and free memory.
-  This fixture had only the display attached. Concurrent gateway operation
-  remains untested.
+- [Display setup](main/display.c) and [profile selection](main/profile.h)
+  reserve DSI host 0, LDO3 at 2.5 V and a common APLL for DPI and D-PHY.
+- Enable PSRAM first. RGB888 requires 1,152,000 bytes per buffer,
+  3,456,000 for the motion test. Budget 69,120,000 bytes/s at 60 Hz
+  for active pixel reads alone, plus rendering and cache traffic.
+- Reuse the board's [I²C bus](../../../docs/reference/hardware.md) if present.
+  Poll GT911 in a task and keep frame callbacks short.
+  [Contact decoding](main/touch_report.c) is independent of the bus driver.
 
 ## Bench comparison and recovery
 
-1. Before replacing an application, save and verify the current image,
-   partition layout and settings privately. Confirm the application fits
-   the intended partition. Keep a working recovery path through UART.
-2. With the same cable, supply and SDK, observe each profile for at least
-   120 seconds. Record the board revision, profile, reported APLL, mode
-   readback and host counts. Record visible blackouts, colored bands and
-   changes in brightness separately. About 300 host frame completions in
-   five seconds can coexist with a visibly unstable panel.
-3. Repeat the best profile after reset and after removing and restoring
-   power. Record each observation and duration in the issue.
-4. To reproduce the earlier display settings select `baseline`. To return
-   the board to its previous purpose, restore the saved application over
-   the changed range, verify the flash contents and check its startup log.
+Check [backup, partition limits and restoration](../../../docs/research/power-management/POWER.md#build-and-recovery)
+before flashing. For a controlled pause or touch wake use the
+[separate bench firmware](research/README.md).
+
+Use the same SDK, cable and supply for at least 120 seconds per profile.
+Record APLL, UART flags, frame counts, blanking, bands and brightness
+separately. Repeat after reset and after a complete power cycle.
+Report durations and board revision in [#4](https://github.com/pOmelchenko/display_waveshare_3.5inch_dsi_lcd_h/issues/4).
+Restore the previous application, verify the flash and check its startup.

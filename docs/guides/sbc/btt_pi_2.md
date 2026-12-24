@@ -4,10 +4,13 @@ The tested BTT Pi 2 boots the BigTreeTech CB2 device tree for RK3566.
 Use the universal DSI socket with I²C2. Disconnect board power before
 connecting the panel. Keep access by SSH or serial console for recovery.
 The Pad5 I²C1 connection and the BTT TFT50 display use different profiles.
+See the [connector reference](../../reference/hardware.md#host-connection)
+and [host timings](../../reference/timings.md#host-settings). The Rockchip
+host reported 912 Mbit/s with `simple-panel-dsi` flags `0x803`.
 
 ## Prepare the console
 
-Copy [this directory](../../../target/sbc/btt_pi_2/) to the board. It
+Copy [the BTT Pi 2 package](../../../target/sbc/btt_pi_2/README.md) to the board. It
 contains the overlay source and installer. On the board, from that directory,
 install any missing tools, check the merged tree, and select the profile.
 
@@ -70,24 +73,6 @@ change made from the backup. If they differ, review the differences before
 editing. For offline recovery mount the boot partition elsewhere and
 restore the saved `armbianEnv.txt` after preserving any intervening changes.
 An unselected file under `overlay-user/` is harmless.
-
-## Comparison with Q6A
-
-Both panels use 480 × 800 RGB888 on one lane at 33.15 MHz. Horizontal
-active/front porch/sync/back porch are 480/20/10/140. Vertical values are
-800/4/4/42. The hosts implement these timings differently.
-
-| Setting | BTT Pi 2 | [Radxa Dragon Q6A](radxa_dragon_q6a.md) |
-| --- | --- | --- |
-| Boot | Armbian user overlay | Separate embloader entry |
-| Panel | DSI1 `simple-panel-dsi`, flags `0x803` | `panel-ws35h-hlp`, burst, LP in HFP/HBP, HSE and EoTp off |
-| Lane rate | Rockchip reported 912 Mbit/s | 795.6 Mbit/s from a 99.45 MHz byte clock |
-| Touch | I²C2, `0x5d` | I²C13, `0x5d` |
-| Observed output | Linux console | GDM login screen |
-
-The Rockchip lane rate is host-specific. Raising the Q6A rate alone did
-not stop the image loss. The horizontal LP trial is tracked separately
-in [Q6A issue #2](https://github.com/pOmelchenko/display_waveshare_3.5inch_dsi_lcd_h/issues/2).
 
 ## Hardware record, 2026-12-17
 
