@@ -166,14 +166,11 @@ Increasing the pixel clock alone to 37.95 MHz still left visible flicker.
 38 MHz failed clock enable with `-22` despite passing DRM TEST_ONLY.
 See [comparison data](https://github.com/pOmelchenko/display_waveshare_3.5inch_dsi_lcd_h/blob/bb0349dba63676b358e0a61da60664e8ab11cce4/docs/guides/sbc/radxa_dragon_q6a.md#earlier-modes-and-bridge-diagnostics).
 
-The [optional probe](../../../target/sbc/radxa_dragon_q6a/bridge-probe/)
-targets only the legacy `waveshare,35h-dsi` driver. The board markings
-include Chipone ICN6211 and Nuvoton N76E003AT20. The bridge did not answer
-on I²C13 at `0x2c` or `0x2d`. For a legacy trial run
-`sudo sh ~/waveshare-35h/bridge-probe/probe.sh --wait-active` and wake the
-screen at the prompt. It builds and unloads a temporary module. The first
-read on a sleeping host failed with `-22`. Later active LP and HS diagnostic
-reads returned zero bytes for register `0x00` and logged an invalid response.
+The board markings include Chipone ICN6211 and Nuvoton N76E003AT20. The
+bridge did not answer on I²C13 at `0x2c` or `0x2d`. With the legacy
+`waveshare,35h-dsi` driver, the first read on a sleeping host failed
+with `-22`. With the host active, both LP and HS reads of register `0x00`
+returned zero bytes and logged an invalid response.
 No bridge ID was confirmed. Errors from those reads alone cannot explain
 the original flicker.
 
