@@ -1,0 +1,8 @@
+(footprint "Bare_3" (version 20260206)(generator "pcbnew")(layer "F.Cu")
+	(property "Reference" "REF**" (at 0 0)(layer "F.Fab")(hide yes)(effects(font(size .55 .55)(thickness .09))))
+	(property "Value" "Bare_3" (at 0 0)(layer "F.Fab")(hide yes)(effects(font(size .55 .55)(thickness .09))))
+	(attr smd board_only exclude_from_pos_files exclude_from_bom)
+	(pad "1" smd rect (at -1.06 -0.95) (size 1.43 0.67) (layers "F.Cu" "F.Mask"))
+	(pad "2" smd rect (at -1.06 0.95) (size 1.43 0.67) (layers "F.Cu" "F.Mask"))
+	(pad "3" smd rect (at 1.06 0) (size 1.43 0.67) (layers "F.Cu" "F.Mask"))
+)

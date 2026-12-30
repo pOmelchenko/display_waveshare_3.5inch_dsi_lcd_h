@@ -1,0 +1,6 @@
+(footprint "Edge_probing" (version 20260206)(generator "pcbnew")(layer "F.Cu")
+	(property "Reference" "REF**" (at 0 0)(layer "F.Fab")(hide yes)(effects(font(size .55 .55)(thickness .09))))
+	(property "Value" "Edge_probing" (at 0 0)(layer "F.Fab")(hide yes)(effects(font(size .55 .55)(thickness .09))))
+	(attr smd board_only exclude_from_pos_files exclude_from_bom)
+	(pad "" smd rect (at 0 0) (size 1.6 0.37) (layers "F.Cu" "F.Mask"))
+)
