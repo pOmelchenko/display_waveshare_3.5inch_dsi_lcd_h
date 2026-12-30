@@ -1,0 +1,151 @@
+"""Rebuild the registered Waveshare 35H STEP from the KiCad 10 board export."""
+from collections import defaultdict
+from hashlib import sha256
+from pathlib import Path
+
+import FreeCAD as App
+import FreeCADGui as Gui
+import Import
+import ImportGui
+import Part
+
+
+def reference_frame(shape):
+    """Turn the controller away from the viewer and put the glass at Z = 0."""
+    shape.rotate(App.Vector(), App.Vector(0, 1, 0), 180)
+    shape.translate(App.Vector(43.12, -28, -5.10))
+
+
+def collect_layers(source):
+    """Convert exported artwork into solids without moving component axes."""
+    work = App.newDocument("Import35H")
+    groups = defaultdict(list)
+    try:
+        colours = {obj.Name: rgb for obj, rgb in Import.insert(str(source), work.Name)}
+        work.recompute()
+
+        def visit(obj, parent):
+            if obj.TypeId == "App::Part":
+                for child in obj.Group:
+                    visit(child, parent.multiply(obj.Placement))
+                return
+
+            label = obj.Label.rstrip("0123456789")
+            shape = obj.Shape.copy()
+            shape.Placement = parent.multiply(shape.Placement)
+            palette = [c[:3] for c in colours[obj.Name]]
+            # KiCad places zero at the bottom of the 1.51 mm dielectric.
+            dz = 0.045
+            if label.endswith("_PCB"):
+                group = "Core"
+                palette = [(0.19, 0.36, 0.45)]
+            elif label.endswith(("_pad", "_copper")):
+                group = "Lands"
+                palette = [(0.84, 0.74, 0.54)]
+            elif label.endswith(("_soldermask", "_silkscreen")):
+                if len(shape.Faces) != 1 or shape.BoundBox.ZLength > 1e-6:
+                    raise ValueError(f"Expected planar artwork in {obj.Label}")
+                z = round(shape.CenterOfMass.z, 6)
+                if label.endswith("_soldermask"):
+                    group = "Mask"
+                    palette = [(7/255, 91/255, 164/255)]
+                    depth = {-0.05: 0.045, 1.56: -0.045}[z]
+                else:
+                    group = "Legend"
+                    palette = [(0.95, 0.95, 0.94)]
+                    depth = {-0.075: -0.012, 1.585: 0.012}[z]
+                dz = (1.60 if z > 0 else 0) - z
+                shape = shape.Faces[0].extrude(App.Vector(0, 0, depth))
+            elif abs(parent.Base.z + 0.085) < 1e-6:
+                group, dz = "Display", 0.085
+            elif abs(parent.Base.z - 1.595) < 1e-6:
+                # The post shoulders must land on the board at Z = 1.60.
+                dz = 0.005
+                if label.startswith("SMTSO"):
+                    group = "Standoffs"
+                elif label.startswith(("DSI_", "Touch_", "Panel_")):
+                    group = "Sockets"
+                else:
+                    group = "Controller"
+            else:
+                raise ValueError(f"Unexpected mounting plane for {obj.Label}")
+
+            shape.translate(App.Vector(0, 0, dz))
+            reference_frame(shape)
+            if len(palette) == 1:
+                palette *= len(shape.Faces)
+            if not shape.Solids or len(palette) != len(shape.Faces):
+                raise ValueError(f"Check geometry or face colours for {obj.Label}")
+            groups[group].append((shape, palette))
+
+        for obj in work.RootObjects:
+            visit(obj, App.Placement())
+        return groups
+    finally:
+        App.closeDocument(work.Name)
+
+
+def verify(shape, count):
+    """Check the closed solids, reference origin and four mounting centres."""
+    if len(shape.Solids) != count or not shape.isValid():
+        raise ValueError(f"Expected {count} valid solids")
+    if any(not shell.isClosed() for shell in shape.Shells):
+        raise ValueError("The STEP contains open shells")
+    box = shape.optimalBoundingBox()
+    limits = (box.XMin, box.YMin, box.ZMin, box.XMax, box.YMax, box.ZMax)
+    target = (-44.435, -28, -10.7, 44.635, 28, 0)
+    if any(abs(a - b) > 0.001 for a, b in zip(limits, target)):
+        raise ValueError(f"Unexpected assembly envelope {limits}")
+    axes = set()
+    for solid in shape.Solids:
+        if solid.BoundBox.ZMin > -10.699:
+            continue
+        post = solid.optimalBoundingBox()
+        if abs(post.ZLength - 5.5) > 0.001 or abs(post.XLength - 5.5) > 0.001:
+            raise ValueError("Unexpected post diameter or length")
+        # On the negative X ray, alternate between the helical groove and its
+        # land. A visually plausible smooth bore can survive a failed sweep.
+        axis = post.Center
+        for turn in range(1, 11):
+            depth = 0.1975 + turn * 0.45
+            groove = App.Vector(axis.x - 1.15, axis.y, -10.7 + depth)
+            land = groove + App.Vector(0, 0, 0.225)
+            if solid.isInside(groove, 1e-6, False) or not solid.isInside(land, 1e-6, False):
+                raise ValueError(f"Check the 0.45 mm thread at {axis}")
+        axes.add((round(axis.x, 3), round(axis.y, 3)))
+    if axes != {(x, y) for x in (-39.88, 18.12) for y in (-24.5, 24.5)}:
+        raise ValueError(f"Unexpected post centres {axes}")
+
+
+def rebuild(folder):
+    source = folder / "step" / "pcb.step"
+    output = source.with_name("Waveshare_35H.step")
+    groups = collect_layers(source)
+    if len(groups["Core"]) != 1 or len(groups["Standoffs"]) != 4 or len(groups["Mask"]) != 2:
+        raise ValueError("Check PCB export settings and model paths")
+    doc = App.newDocument("Waveshare35H")
+    doc.Label = "Waveshare 3.5inch DSI LCD (H)"
+    parts = []
+    for name in ("Core", "Lands", "Mask", "Legend", "Controller", "Sockets", "Standoffs", "Display"):
+        if not groups[name]:
+            raise ValueError(f"Missing {name} in the KiCad STEP")
+        part = doc.addObject("Part::Feature", name)
+        part.Shape = Part.makeCompound([s for s, _ in groups[name]])
+        part.ViewObject.DisplayMode = "Shaded"
+        part.ViewObject.DiffuseColor = [c for _, colours in groups[name] for c in colours]
+        parts.append(part)
+    doc.Core.addProperty("App::PropertyString", "SourceSHA256", "KiCad")
+    doc.Core.SourceSHA256 = sha256(source.read_bytes()).hexdigest()
+    doc.recompute()
+    App.setActiveDocument(doc.Name)
+    Gui.getDocument(doc.Name).activeView().viewAxonometric()
+    Gui.getDocument(doc.Name).activeView().fitAll()
+    candidate = output.with_suffix(".new.step")
+    ImportGui.export(parts, str(candidate))
+    check = Part.read(str(candidate))
+    verify(check, sum(len(p.Shape.Solids) for p in parts))
+    candidate.replace(output)
+    App.Console.PrintMessage(f"Exported {len(check.Solids)} solids to {output}\n")
+
+
+rebuild(Path(__file__).resolve().parent.parent)

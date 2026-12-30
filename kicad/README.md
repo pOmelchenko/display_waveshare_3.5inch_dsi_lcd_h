@@ -43,6 +43,19 @@ Keep [35H.kicad_sym](35H.kicad_sym), [35H.pretty](35H.pretty/),
 [sym-lib-table](sym-lib-table) and [fp-lib-table](fp-lib-table) next to
 the project. The other symbols and footprints use the KiCad libraries.
 
+## Enclosure model
+
+Press **Alt+3** in the board editor to inspect the module. The
+[mechanical reference](../cad/README.md) includes the
+[registered STEP](../cad/step/Waveshare_35H.step), layer groups and
+rebuild procedure. Keep the adjacent `cad/step/components/` library with the project.
+
+The original 22 placements still cross-probe to the seven schematic sheets.
+The other 69 placements are board-only geometry without nets. The photo and
+the placement notes in the measurement log document the electrical reconstruction
+at revision 0.4. Use the mechanical reference for the current outline, cutouts,
+posts and envelopes. The new placements supply no additional continuity evidence.
+
 ## Bench maps and checks
 
 Open the [trace map](traces.html) and [probe map](measurements.html)

@@ -8,4 +8,5 @@
 (pad "2" smd rect (at 0.94000 0.40000) (size 0.64 0.48) (layers "F.Cu" "F.Mask"))
 (pad "3" smd rect (at -0.94000 0.40000) (size 0.64 0.48) (layers "F.Cu" "F.Mask"))
 (pad "4" smd rect (at -0.94000 -0.40000) (size 0.64 0.48) (layers "F.Cu" "F.Mask"))
+ (model "${KIPRJMOD}/../cad/step/components/Links_2x0R.step" (offset (xyz 0 0 0))(scale (xyz 1 1 1))(rotate (xyz 0 0 0)))
 )

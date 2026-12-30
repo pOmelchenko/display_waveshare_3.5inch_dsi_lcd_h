@@ -108,12 +108,37 @@ def check_board(xml):
     compare("Probe aliases", sorted(aliases), ["TP1", "TP2", "TP6", "TP8"])
     compare("Footprint count", len(paths), 22)
     blocks = re.split(r'\(footprint\s+"', board)[1:]
-    compare("Placed footprints", len(blocks), len(paths))
+    mechanical = {}
+    models = {}
     for block in blocks:
         ref = re.search(r'\(property\s+"Reference"\s+"([^"]+)"', block)[1]
+        model = re.search(r'\(model\s+"([^"]+)"', block)
+        if model:
+            models[ref] = model[1]
+        if re.search(r'\(attr\s+[^)]*\bboard_only\b', block):
+            if ref in mechanical or "(path " in block or "(net " in block:
+                raise SystemExit(f"Duplicate or electrically assigned mechanical item {ref}")
+            mechanical[ref] = block
+            continue
         path = re.search(r'\(path\s+"([^"]+)"', block)[1]
         compare(ref, path, paths.pop(ref, None))
     compare("Missing footprints", paths, {})
+    compare("Board-only footprints", len(mechanical), 69)
+    compare("Model placements", len(models), 60)
+    for ref, model in models.items():
+        if model.startswith("${KIPRJMOD}/"):
+            part = HERE / model.split("/", 1)[1]
+            if not part.is_file():
+                raise SystemExit(f"Missing local model for {ref} at {part}")
+
+    compare("Grid origin", "(grid_origin 105.25 133)" in board, True)
+    centres = [(25, 52.5), (83, 52.5), (83, 3.5), (25, 3.5)]
+    for i, (x, y) in enumerate(centres, 1):
+        ref = f"MH{i}"
+        pos = re.search(r"\(at\s+([\d.]+)\s+([\d.]+)", mechanical[ref])
+        compare(ref, (float(pos[1]), float(pos[2])), (105.25 + x, 133 - y))
+        compare(f"{ref} collar", "(drill 4.3)" in mechanical[ref], True)
+        compare(f"{ref} model", Path(models[ref]).name, "SMTSO_M25_4ET.step")
 
 
 def main():
@@ -156,7 +181,8 @@ def main():
         "pin_not_driven": 10,
         "power_pin_not_driven": 3,
     })
-    print(f"Revision 0.4 matches: 7 sheets, 22 placements, {len(connected)} nets, {len(open_pins)} open pins, "
+    print(f"Revision 0.4 matches: 7 sheets, 22 schematic and 69 board-only placements, "
+          f"{len(connected)} nets, {len(open_pins)} open pins, "
           f"{sum(issues.values())} outstanding ERC findings.")
 
 

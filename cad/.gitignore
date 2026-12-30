@@ -1,0 +1,4 @@
+*.FCBak
+*.FCStd[0-9]*
+*.new.step
+*.FCStd.lock

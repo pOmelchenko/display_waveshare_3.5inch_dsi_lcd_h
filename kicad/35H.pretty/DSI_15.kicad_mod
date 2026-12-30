@@ -19,4 +19,5 @@
 (pad "13" smd rect (at -3.30000 5.00000) (size 1.54 0.36) (layers "F.Cu" "F.Mask"))
 (pad "14" smd rect (at -3.30000 6.00000) (size 1.54 0.36) (layers "F.Cu" "F.Mask"))
 (pad "15" smd rect (at -3.30000 7.00000) (size 1.54 0.36) (layers "F.Cu" "F.Mask"))
+ (model "${KIPRJMOD}/../cad/step/components/DSI_15.step" (offset (xyz -0.449221 -0.110312 0))(scale (xyz 1 1 1))(rotate (xyz 0 0 0)))
 )
